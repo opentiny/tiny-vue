@@ -26,6 +26,9 @@ export interface IPopconfirmApi {
   confirm: ReturnType<typeof confirm>
   handleEmit: ReturnType<typeof handleEmit>
   handleDocumentClick: ReturnType<typeof handleDocumentClick>
+  onReferenceEnter: () => void
+  onHoverLeave: () => void
+  onPopperCreated: (state: { popperElm: HTMLElement }) => void
 }
 
 export type IPopconfirmRenderlessParamUtils = ISharedRenderlessParamUtils<IPopconfirmConstants>
