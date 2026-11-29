@@ -218,8 +218,7 @@
           <span v-else :class="['tiny-select__tags-text', 'is-display-only', { 'is-disabled': state.isDisabled }]">
             <span>
               <span v-for="item in state.selected" :key="item.value">
-                <slot name="label" :item="item">{{ item.state ? item.state.currentLabel : item.currentLabel }}</slot
-                >;
+                <slot name="label" :item="item">{{ item.state ? item.state.currentLabel : item.currentLabel }}</slot>;
               </span>
             </span>
           </span>
@@ -517,24 +516,22 @@
                 showCheck &&
                 showAlloption &&
                 !state.multipleLimit &&
-                state.query &&
-                !state.emptyText &&
-                !remote
+                (remote ? state.remoteSelectableOptions.length > 0 : state.query && !state.emptyText)
               "
               class="tiny-option tiny-select-dropdown__item"
               data-tag="tiny-option"
               :class="[
                 {
-                  hover: state.hoverIndex === -9 && state.filteredSelectCls !== 'checked-sur'
+                  hover: state.hoverIndex === -9 && state.resultsSelectCls !== 'checked-sur'
                 },
-                { 'selected': state.filteredSelectCls === 'checked-sur' }
+                { 'selected': state.resultsSelectCls === 'checked-sur' }
               ]"
               @click.stop="toggleCheckAll(true)"
               @mousedown.stop
               @mouseenter="state.hoverIndex = -9"
             >
               <span class="tiny-option__checkbox-wrap tiny-select-dropdown__item-checkbox">
-                <component :is="`icon-${state.filteredSelectCls}`" :class="['tiny-svg-size', state.filteredSelectCls]"
+                <component :is="`icon-${state.resultsSelectCls}`" :class="['tiny-svg-size', state.resultsSelectCls]"
               /></span>
               <div class="tiny-option-wrapper calc-width">
                 <span class="tiny-option-label">{{ allText || t('ui.base.all') }}</span>
