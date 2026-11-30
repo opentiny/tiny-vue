@@ -4,6 +4,7 @@ import ResizeObserver from './resize-observer'
 import * as nanoid from './nanoid/index'
 
 export { xss, logger, ResizeObserver }
+export { filterImageUrl } from './xss'
 
 export { sha256 } from './crypt'
 export { globalConfig, getViewportWindow, isServer, browserInfo } from './globalConfig'

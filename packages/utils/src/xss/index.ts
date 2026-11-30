@@ -180,6 +180,17 @@ export const setFilterUrl = (filter: (content: any) => any) => {
   filterUrl = filter
 }
 
+export const filterImageUrl = (imageUrl: string | undefined): string | undefined => {
+  const isBase64 = /^data:(image|application)\/(png|jpg|jpeg|gif|octet-stream|svg\+xml);base64,([a-zA-Z0-9+/]+={0,2})/
+  const isUrlEncodedSvg = /^data:image\/svg\+xml,/
+
+  if (isBase64.test(imageUrl) || isUrlEncodedSvg.test(imageUrl)) {
+    return imageUrl
+  }
+
+  return filterUrl(imageUrl)
+}
+
 export default {
   getXssOption,
   setXssOption,
@@ -188,5 +199,6 @@ export default {
   filterAttrs,
   setFilterAttrs,
   filterUrl,
-  setFilterUrl
+  setFilterUrl,
+  filterImageUrl
 }

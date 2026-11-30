@@ -13,7 +13,7 @@
 import { on, off } from '@opentiny/utils'
 import { KEY_CODE } from '@opentiny/utils'
 import { PopupManager } from '@opentiny/utils'
-import { xss } from '@opentiny/utils'
+import { filterImageUrl as filterImageUrlFromUtils } from '@opentiny/utils'
 
 const mousewheelEventName = 'mousewheel'
 
@@ -866,10 +866,5 @@ export const selectOption =
   }
 
 export const filterImageUrl = () => (imageUrl) => {
-  const isBase64 = /^data:image\/(png|jpg|jpeg|gif);base64,([a-zA-Z0-9+/]+={0,2})/
-  const isUrlEncodedSvg = /^data:image\/svg\+xml,/
-  if (isBase64.test(imageUrl) || isUrlEncodedSvg.test(imageUrl)) {
-    return imageUrl
-  }
-  return xss.filterUrl(imageUrl)
+  return filterImageUrlFromUtils(imageUrl)
 }
