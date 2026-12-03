@@ -196,8 +196,7 @@
           >
             <span class="inline-block w-full whitespace-nowrap text-ellipsis overflow-hidden text-color-text-secondary">
               <span v-for="item in state.selected" :key="item.value">
-                <slot name="label" :item="item">{{ item.state ? item.state.currentLabel : item.currentLabel }}</slot
-                >;
+                <slot name="label" :item="item">{{ item.state ? item.state.currentLabel : item.currentLabel }}</slot>;
               </span>
             </span>
 
@@ -482,16 +481,14 @@
                 showCheck &&
                 showAlloption &&
                 !state.multipleLimit &&
-                state.query &&
-                !state.emptyText &&
-                !remote
+                (remote ? state.remoteSelectableOptions.length > 0 : state.query && !state.emptyText)
               "
               class="whitespace-nowrap box-border py-0 h-10 leading-10 sm:h-8 sm:leading-8 text-sm sm:text-xs pl-0 pr-3 sm:px-2 my-1 sm:m-1 rounded cursor-pointer"
               :class="[
                 {
-                  hover: state.hoverIndex === -9 && state.filteredSelectCls !== 'checked-sur'
+                  hover: state.hoverIndex === -9 && state.resultsSelectCls !== 'checked-sur'
                 },
-                { 'text-color-brand sm:bg-color-fill-6 bg-color-bg-1': state.filteredSelectCls === 'checked-sur' }
+                { 'text-color-brand sm:bg-color-fill-6 bg-color-bg-1': state.resultsSelectCls === 'checked-sur' }
               ]"
               data-tag="tiny-option"
               @click.stop="toggleCheckAll(true)"
@@ -499,16 +496,16 @@
               @mouseenter="state.hoverIndex = -9"
             >
               <component
-                :is="`icon-${state.filteredSelectCls}`"
+                :is="`icon-${state.resultsSelectCls}`"
                 :class="
                   m([
                     '-mt-0.5 mr-2 fill-color-icon-secondary',
-                    state.filteredSelectCls !== 'check' && 'fill-color-brand'
+                    state.resultsSelectCls !== 'check' && 'fill-color-brand'
                   ])
                 "
               />
               <span
-                :class="[state.filteredSelectCls === 'checked-sur' ? 'text-color-brand' : 'text-color-text-primary']"
+                :class="[state.resultsSelectCls === 'checked-sur' ? 'text-color-brand' : 'text-color-text-primary']"
                 >{{ allText || t('ui.base.all') }}</span
               >
             </div>
