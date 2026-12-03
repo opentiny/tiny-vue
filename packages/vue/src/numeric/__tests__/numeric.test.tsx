@@ -263,6 +263,30 @@ describe('PC Mode', () => {
     expect(inputFn).toHaveBeenCalled()
   })
 
+  test('input 在初始值为 null 时不跳过对 "null" 字符串的清理', async () => {
+    const num = ref(null)
+    const inputFn = vi.fn()
+    const wrapper = mount(() => <Numeric v-model={num.value} onInput={inputFn}></Numeric>)
+
+    await wrapper.find('input').setValue('null')
+    await nextTick()
+    expect(wrapper.find('input').element.value).not.toBe('null')
+    expect(inputFn).toHaveBeenCalledTimes(1)
+  })
+
+  test('compositionend 提交后紧随的同值原生 input 不重复触发 input', async () => {
+    const num = ref(1)
+    const inputFn = vi.fn()
+    const wrapper = mount(() => <Numeric v-model={num.value} onInput={inputFn}></Numeric>)
+    const input = wrapper.find('input')
+
+    input.element.value = '2'
+    await input.trigger('compositionend')
+    await input.trigger('input')
+
+    expect(inputFn).toHaveBeenCalledTimes(1)
+  })
+
   test('change 设置组件的值变化时触发的回调函数', async () => {
     const num = ref(1)
     const change = vi.fn()

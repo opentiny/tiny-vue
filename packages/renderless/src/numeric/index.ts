@@ -322,7 +322,9 @@ export const handleInput =
       return
     }
 
-    if (event.target.value === String(state.userInput)) {
+    // userInput 为 null/undefined 时 String() 会得到 "null"/"undefined"，
+    // 与用户输入的同名字符串冲突，导致非法值绕过清理逻辑
+    if (!isNull(state.userInput) && event.target.value === String(state.userInput)) {
       return
     }
 
