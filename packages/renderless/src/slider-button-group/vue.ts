@@ -1,4 +1,4 @@
-import { getChangePosition, watchVisible, watchSliderButtonChange } from './index'
+import { getChangePosition, watchVisible, watchSliderButtonChange, watchResize } from './index'
 
 export const api = ['state']
 
@@ -12,7 +12,8 @@ export const renderless = (props, { reactive, provide, onMounted, onBeforeUnmoun
     sliderInfo: [],
     currentIndex: 0,
     mutationObserver: null,
-    intersectionObserver: null
+    intersectionObserver: null,
+    resizeObserver: null
   })
 
   parent.$on('handleChange', (value) => {
@@ -49,7 +50,8 @@ export const renderless = (props, { reactive, provide, onMounted, onBeforeUnmoun
     state,
     getChangePosition: getChangePosition({ state }),
     watchVisible: watchVisible({ vm, api, props, state }),
-    watchSliderButtonChange: watchSliderButtonChange({ vm, state, api, props })
+    watchSliderButtonChange: watchSliderButtonChange({ vm, state, api, props }),
+    watchResize: watchResize({ vm, state, api, props })
   })
 
   provide('sliderType', props.type)
@@ -64,11 +66,13 @@ export const renderless = (props, { reactive, provide, onMounted, onBeforeUnmoun
     api.getChangePosition(props.modelValue)
     api.watchVisible()
     api.watchSliderButtonChange()
+    api.watchResize()
   })
 
   onBeforeUnmount(() => {
     state.mutationObserver?.disconnect()
     state.intersectionObserver?.disconnect()
+    state.resizeObserver?.disconnect()
   })
 
   watch(
