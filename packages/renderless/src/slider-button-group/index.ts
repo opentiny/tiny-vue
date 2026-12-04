@@ -1,3 +1,14 @@
+// 抽取公共方法：  MutationObserver, ResizeObserver共用
+const updateSliderInfo = ({ state, api, props }) => {
+  state.sliderInfo.forEach((sliderItem) => {
+    const { buttonVm } = sliderItem
+    sliderItem.left = buttonVm.offsetLeft
+    sliderItem.width = buttonVm.offsetWidth
+    sliderItem.height = buttonVm.offsetHeight
+  })
+  api.getChangePosition(props.modelValue)
+}
+
 export const getChangePosition =
   ({ state }) =>
   (value) => {
@@ -21,13 +32,7 @@ export const watchSliderButtonChange =
   ({ vm, state, api, props }) =>
   (value) => {
     const observer = new MutationObserver(() => {
-      state.sliderInfo.forEach((sliderItem) => {
-        const { buttonVm } = sliderItem
-        sliderItem.left = buttonVm.offsetLeft
-        sliderItem.width = buttonVm.offsetWidth
-        sliderItem.height = buttonVm.offsetHeight
-      })
-      api.getChangePosition(props.modelValue)
+      updateSliderInfo({ state, api, props })
     })
     state.mutationObserver = observer
     const buttonBox = vm.$refs?.sliderButtonBox
@@ -55,4 +60,21 @@ export const watchVisible =
     })
     state.intersectionObserver = observer
     observer.observe(group)
+  }
+
+// 新增： 用 ResizeObserver 监听尺寸变化
+export const watchResize =
+  ({ vm, state, api, props }) =>
+  () => {
+    if (typeof ResizeObserver === 'undefined') return
+
+    const observer = new ResizeObserver(() => updateSliderInfo({ state, api, props }))
+    state.resizeObserver = observer
+
+    const buttonBox = vm.$refs?.sliderButtonBox
+    if (buttonBox) observer.observe(buttonBox)
+
+    state.sliderInfo.forEach(({ buttonVm }) => {
+      buttonVm && observer.observe(buttonVm)
+    })
   }
