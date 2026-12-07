@@ -1,4 +1,4 @@
-import { getChangePosition, watchVisible, watchSliderButtonChange } from './index'
+import { getChangePosition, watchVisible, watchSliderButtonChange, watchResize } from './index'
 
 export const api = ['state']
 
@@ -12,7 +12,8 @@ export const renderless = (props, { reactive, provide, onMounted, onBeforeUnmoun
     sliderInfo: [],
     currentIndex: 0,
     mutationObserver: null,
-    intersectionObserver: null
+    intersectionObserver: null,
+    resizeObserver: null
   })
 
   parent.$on('handleChange', (value) => {
@@ -31,6 +32,8 @@ export const renderless = (props, { reactive, provide, onMounted, onBeforeUnmoun
       state.sliderInfo[state.sliderInfo.indexOf(sliderItem)] = { ...sliderItem, left, width, value, height }
     } else {
       state.sliderInfo.push({ buttonVm, left, width, value, height })
+      // 挂载后动态新增的按钮，补注册到 ResizeObserver（初始为空的 options 场景）
+      state.resizeObserver?.observe(buttonVm)
     }
   })
 
@@ -39,6 +42,7 @@ export const renderless = (props, { reactive, provide, onMounted, onBeforeUnmoun
     let sliderItem = state.sliderInfo.find((item) => item.value === value)
 
     if (sliderItem) {
+      state.resizeObserver?.unobserve(sliderItem.buttonVm)
       state.sliderInfo.splice(state.sliderInfo.indexOf(sliderItem), 1)
     }
   })
@@ -49,7 +53,8 @@ export const renderless = (props, { reactive, provide, onMounted, onBeforeUnmoun
     state,
     getChangePosition: getChangePosition({ state }),
     watchVisible: watchVisible({ vm, api, props, state }),
-    watchSliderButtonChange: watchSliderButtonChange({ vm, state, api, props })
+    watchSliderButtonChange: watchSliderButtonChange({ vm, state, api, props }),
+    watchResize: watchResize({ vm, state, api, props })
   })
 
   provide('sliderType', props.type)
@@ -64,11 +69,13 @@ export const renderless = (props, { reactive, provide, onMounted, onBeforeUnmoun
     api.getChangePosition(props.modelValue)
     api.watchVisible()
     api.watchSliderButtonChange()
+    api.watchResize()
   })
 
   onBeforeUnmount(() => {
     state.mutationObserver?.disconnect()
     state.intersectionObserver?.disconnect()
+    state.resizeObserver?.disconnect()
   })
 
   watch(

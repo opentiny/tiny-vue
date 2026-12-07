@@ -1,7 +1,7 @@
 <template>
   <div class="tiny-slider-button-group" ref="sliderButtonGroup">
     <component v-if="!pageTurn" :is="state.tag" class="tiny-slider-button-group-inline-flex" role="sliderButtonGroup">
-      <div class="tiny-slider-button-group-box">
+      <div class="tiny-slider-button-group-box" ref="sliderButtonBox">
         <div
           class="tiny-slider-button-group-background"
           :class="[size === 'large' ? 'tiny-slider-button-group-size-large' : 'tiny-slider-button-group-size-normal']"
