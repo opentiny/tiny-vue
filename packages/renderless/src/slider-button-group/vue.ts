@@ -32,6 +32,8 @@ export const renderless = (props, { reactive, provide, onMounted, onBeforeUnmoun
       state.sliderInfo[state.sliderInfo.indexOf(sliderItem)] = { ...sliderItem, left, width, value, height }
     } else {
       state.sliderInfo.push({ buttonVm, left, width, value, height })
+      // 挂载后动态新增的按钮，补注册到 ResizeObserver（初始为空的 options 场景）
+      state.resizeObserver?.observe(buttonVm)
     }
   })
 
@@ -40,6 +42,7 @@ export const renderless = (props, { reactive, provide, onMounted, onBeforeUnmoun
     let sliderItem = state.sliderInfo.find((item) => item.value === value)
 
     if (sliderItem) {
+      state.resizeObserver?.unobserve(sliderItem.buttonVm)
       state.sliderInfo.splice(state.sliderInfo.indexOf(sliderItem), 1)
     }
   })
