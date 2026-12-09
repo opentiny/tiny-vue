@@ -288,10 +288,14 @@ const initState = ({
     getTagType: computed(() => api.computedGetTagType()),
     isSelectAll: computed(() => state.selectCls === 'checked-sur'),
     remoteSelectableOptions: computed(() =>
-      props.remote && props.multiple && props.showAlloption
+      props.remote && props.multiple && props.showAlloption === true
         ? state.options.filter(
             (option) =>
-              option.state.visible && !option.state.disabled && !option.state.groupDisabled && !option.required
+              option.state.visible &&
+              !option.state.disabled &&
+              !option.state.groupDisabled &&
+              !option.required &&
+              !option.created
           )
         : []
     ),

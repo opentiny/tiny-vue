@@ -218,7 +218,8 @@
           <span v-else :class="['tiny-select__tags-text', 'is-display-only', { 'is-disabled': state.isDisabled }]">
             <span>
               <span v-for="item in state.selected" :key="item.value">
-                <slot name="label" :item="item">{{ item.state ? item.state.currentLabel : item.currentLabel }}</slot>;
+                <slot name="label" :item="item">{{ item.state ? item.state.currentLabel : item.currentLabel }}</slot
+                >;
               </span>
             </span>
           </span>
@@ -490,7 +491,7 @@
           >
             <slot name="dropdown"></slot>
             <li
-              v-if="multiple && showCheck && showAlloption && !state.multipleLimit && !state.query && !remote"
+              v-if="multiple && showCheck && showAlloption !== false && !state.multipleLimit && !state.query && !remote"
               class="tiny-option tiny-option_all tiny-select-dropdown__item"
               data-tag="tiny-option"
               :class="[
@@ -514,9 +515,10 @@
               v-if="
                 multiple &&
                 showCheck &&
-                showAlloption &&
                 !state.multipleLimit &&
-                (remote ? state.remoteSelectableOptions.length > 0 : state.query && !state.emptyText)
+                (remote
+                  ? state.remoteSelectableOptions.length > 0
+                  : showAlloption !== false && state.query && !state.emptyText)
               "
               class="tiny-option tiny-select-dropdown__item"
               data-tag="tiny-option"

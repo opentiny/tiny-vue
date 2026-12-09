@@ -142,7 +142,7 @@ const setFilteredSelectCls = (nextTick, state, props) => {
   nextTick(() => {
     if (
       props.multiple &&
-      props.showAlloption &&
+      props.showAlloption !== false &&
       (props.filterable || props.searchable) &&
       state.query &&
       !props.remote

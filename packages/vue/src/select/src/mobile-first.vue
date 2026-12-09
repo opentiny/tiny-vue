@@ -196,7 +196,8 @@
           >
             <span class="inline-block w-full whitespace-nowrap text-ellipsis overflow-hidden text-color-text-secondary">
               <span v-for="item in state.selected" :key="item.value">
-                <slot name="label" :item="item">{{ item.state ? item.state.currentLabel : item.currentLabel }}</slot>;
+                <slot name="label" :item="item">{{ item.state ? item.state.currentLabel : item.currentLabel }}</slot
+                >;
               </span>
             </span>
 
@@ -448,7 +449,7 @@
           >
             <slot name="dropdown"></slot>
             <div
-              v-if="multiple && showCheck && showAlloption && !state.multipleLimit && !state.query && !remote"
+              v-if="multiple && showCheck && showAlloption !== false && !state.multipleLimit && !state.query && !remote"
               class="whitespace-nowrap box-border py-0 h-10 leading-10 sm:h-8 sm:leading-8 text-sm sm:text-xs pl-0 pr-3 sm:px-2 my-1 sm:m-1 rounded cursor-pointer"
               :class="[
                 {
@@ -479,9 +480,10 @@
               v-if="
                 multiple &&
                 showCheck &&
-                showAlloption &&
                 !state.multipleLimit &&
-                (remote ? state.remoteSelectableOptions.length > 0 : state.query && !state.emptyText)
+                (remote
+                  ? state.remoteSelectableOptions.length > 0
+                  : showAlloption !== false && state.query && !state.emptyText)
               "
               class="whitespace-nowrap box-border py-0 h-10 leading-10 sm:h-8 sm:leading-8 text-sm sm:text-xs pl-0 pr-3 sm:px-2 my-1 sm:m-1 rounded cursor-pointer"
               :class="[

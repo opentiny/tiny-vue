@@ -18,7 +18,6 @@
     <br />
     <tiny-select
       v-model="value2"
-      :show-alloption="false"
       filterable
       multiple
       remote
@@ -51,7 +50,6 @@
     <br />
     <tiny-select
       v-model="value4"
-      :show-alloption="false"
       multiple
       filterable
       remote
