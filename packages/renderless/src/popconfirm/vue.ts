@@ -5,7 +5,7 @@ import type {
   ISharedRenderlessParamHooks
 } from '@/types'
 import { on, off } from '@opentiny/utils'
-import { show, hide, confirm, handleEmit, handleDocumentClick } from './index'
+import { show, hide, confirm, handleEmit, handleDocumentClick, createHoverClose } from './index'
 
 export const api = [
   'state',
@@ -24,8 +24,6 @@ export const renderless = (
   { emit, constants, designConfig, vm }: IPopconfirmRenderlessParamUtils
 ): IPopconfirmApi => {
   const api = {} as IPopconfirmApi
-  let hoverCloseTimer: ReturnType<typeof setTimeout> | undefined
-  let popperElement: HTMLElement | undefined
   const designIcon = designConfig?.icons?.[props.type as string]
   const state = reactive({
     isLock: false,
@@ -35,33 +33,11 @@ export const renderless = (
     )
   })
 
-  const cancelHoverClose = () => clearTimeout(hoverCloseTimer)
-  const onHoverLeave = () => {
-    if (props.trigger !== 'hover' || !state.showPopover) {
-      return
-    }
-    cancelHoverClose()
-    hoverCloseTimer = setTimeout(() => {
-      if (props.trigger === 'hover') {
-        state.showPopover = false
-      }
-    }, 200)
-  }
-  const unbindPopperHover = () => {
-    if (popperElement) {
-      off(popperElement, 'mouseenter', cancelHoverClose)
-      off(popperElement, 'mouseleave', onHoverLeave)
-    }
-  }
-  const onPopperCreated = ({ popperElm }: { popperElm: HTMLElement }) => {
-    if (popperElement === popperElm) {
-      return
-    }
-    unbindPopperHover()
-    popperElement = popperElm
-    on(popperElement, 'mouseenter', cancelHoverClose)
-    on(popperElement, 'mouseleave', onHoverLeave)
-  }
+  const { onReferenceEnter, onHoverLeave, onPopperCreated, cancelHoverClose, unbindPopperHover } = createHoverClose({
+    state,
+    props,
+    api
+  })
 
   Object.assign(api, {
     state,
@@ -70,10 +46,7 @@ export const renderless = (
     confirm: confirm({ state, api }),
     handleEmit: handleEmit({ state, emit, vm }),
     handleDocumentClick: handleDocumentClick({ api, vm }),
-    onReferenceEnter: () => {
-      cancelHoverClose()
-      api.show('hover')
-    },
+    onReferenceEnter,
     onHoverLeave,
     onPopperCreated
   })
