@@ -307,7 +307,8 @@ export const setup = ({ props, context, renderless, api, extendOptions = {}, mon
 
   const componentMcpConfig = getComponentMcpConfig()
   if (componentMcpConfig && props.tiny_mcp_config && globalMcpConfig.createMcpTools) {
-    globalMcpConfig.createMcpTools(attrs.vm, props.tiny_mcp_config, componentMcpConfig)
+    const dispose = globalMcpConfig.createMcpTools(attrs.vm, props.tiny_mcp_config, componentMcpConfig)
+    if (typeof dispose === 'function') hooks.onBeforeUnmount(dispose)
   }
 
   return attrs
@@ -474,6 +475,7 @@ export type {
   DefineComponent,
   ComponentPublicInstance,
   SetupContext,
+  SlotsType,
   ComputedRef,
   App,
   VNode
