@@ -849,15 +849,13 @@ export class PopperJS {
       off(this.state.scrollTarget, 'scroll', this.state.scrollUpdate)
       this.state.scrollTarget = null
 
-      // 移除祖先监听
-      if (this._options.bubbling || PopupManager.globalScroll) {
-        let targets = this.state.scrollTargets || []
+      // 移除祖先监听,   setup时2种监听路径都记录在this.state.scrollTargets变量中，所以统一移除即可
+      let targets = this.state.scrollTargets || []
 
-        targets.forEach((target) => {
-          off(target, 'scroll', this.state.scrollUpdate)
-        })
-        this.state.scrollTargets = null
-      }
+      targets.forEach((target) => {
+        off(target, 'scroll', this.state.scrollUpdate)
+      })
+      this.state.scrollTargets = null
     }
 
     this.state.updateBoundFn = null as any
