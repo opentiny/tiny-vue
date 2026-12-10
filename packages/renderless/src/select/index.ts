@@ -142,7 +142,7 @@ const setFilteredSelectCls = (nextTick, state, props) => {
   nextTick(() => {
     if (
       props.multiple &&
-      props.showAlloption &&
+      props.showAlloption !== false &&
       (props.filterable || props.searchable) &&
       state.query &&
       !props.remote
@@ -527,7 +527,22 @@ export const toggleCheckAll =
       .filter((op) => !op.state.disabled && !op.state.groupDisabled && !op.required && op.state.visible)
       .map((op) => op.value)
 
-    if (filtered) {
+    const remoteResults = props.remote && filtered
+    if (remoteResults) {
+      const remoteOptions = state.remoteSelectableOptions
+      const selectedValues = state.modelValue.slice()
+      if (state.resultsSelectCls === 'checked-sur') {
+        const resultValues = remoteOptions.map((option) => option.value)
+        value = selectedValues.filter((selected) => api.getValueIndex(resultValues, selected) === -1)
+      } else {
+        for (const option of remoteOptions) {
+          if (api.getValueIndex(selectedValues, option.value) === -1) {
+            selectedValues.push(option.value)
+          }
+        }
+        value = selectedValues
+      }
+    } else if (filtered) {
       if (state.filteredSelectCls === 'check' || state.filteredSelectCls === 'halfselect') {
         // 避免编译报错
         value = Array.from(new Set([...state.modelValue, ...enabledValues]))
@@ -553,7 +568,9 @@ export const toggleCheckAll =
       .filter((op) => (op.state.disabled || op.state.groupDisabled) && op.state.selectCls === 'checked-sur')
       .map((op) => op.value)
 
-    value = [...value, ...requiredValue, ...disabledSelectedValues]
+    if (!remoteResults) {
+      value = [...value, ...requiredValue, ...disabledSelectedValues]
+    }
 
     api.setSoftFocus()
 
