@@ -291,6 +291,7 @@ const initState = ({
       props.remote && props.multiple && props.showAlloption === true
         ? state.options.filter(
             (option) =>
+              option.visible &&
               option.state.visible &&
               !option.state.disabled &&
               !option.state.groupDisabled &&
