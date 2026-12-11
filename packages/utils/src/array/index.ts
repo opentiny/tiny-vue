@@ -45,14 +45,22 @@ export const indexOf = <T>(arr: T[], data: T, predicate: (item: T, target: T) =>
  *
  *     let arr = [1, 2, 3, 4]
  *     find(arr, function (value) { return value > 2 })   // 3
+ *     find(arr, function (value, index) { return index === 1 })   // 2
  *
  * @param {Array<T>} arr 要查找的数组
- * @param {Function} predicate 断言函数
+ * @param {Function} predicate 断言函数，接收当前元素和索引
  * @returns {T | undefined} 找到的元素，如果没有找到则返回undefined
  */
 export const find = <T>(arr: T[], predicate: (item: T, index: number) => boolean): T | undefined => {
-  const index = indexOf(arr, undefined as any, predicate as any)
-  return index !== -1 ? arr[index] : undefined
+  if (Array.isArray(arr) && typeof predicate === 'function') {
+    for (let i = 0, len = arr.length; i < len; i++) {
+      if (predicate(arr[i], i)) {
+        return arr[i]
+      }
+    }
+  }
+
+  return undefined
 }
 
 /**
