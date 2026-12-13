@@ -58,7 +58,7 @@ import {
   getDisabledConfirm,
   getNowTime
 } from './index'
-import { DATEPICKER, DATE, toDate1, getWeekNumber, modifyDate, extractDateFormat } from '@opentiny/utils'
+import { DATEPICKER, DATE, toDate1, parseDate1, getWeekNumber, modifyDate, extractDateFormat } from '@opentiny/utils'
 
 export const api = [
   'state',
@@ -141,16 +141,18 @@ const initState = ({ reactive, computed, api, i18n, designConfig, props }) => {
   return state
 }
 
-const initWatch = ({ watch, state, api, nextTick, props }) => {
+const initWatch = ({ watch, state, api, nextTick, props, t }) => {
   watch(
     () => props.modelValue,
     (value) => {
-      const val = toDate1(value)
+      const isString = typeof value === 'string'
+      const hasExplicitFormat = isString && Boolean(props.format)
+      const val = hasExplicitFormat ? parseDate1(value, props.format, t) : toDate1(value)
       if (val) {
-        const isString = typeof value === 'string'
-        const year = isString ? val.getUTCFullYear() : val.getFullYear()
-        const month = isString ? val.getUTCMonth() : val.getMonth()
-        const day = isString ? val.getUTCDate() : val.getDate()
+        const useUtcDate = isString && !hasExplicitFormat
+        const year = useUtcDate ? val.getUTCFullYear() : val.getFullYear()
+        const month = useUtcDate ? val.getUTCMonth() : val.getMonth()
+        const day = useUtcDate ? val.getUTCDate() : val.getDate()
         const newDate = modifyDate(val, year, month, day)
         state.date = newDate
         state.value = newDate
