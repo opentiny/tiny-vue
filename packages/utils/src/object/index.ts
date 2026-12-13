@@ -340,6 +340,10 @@ export const isEqual: (sourceData: object, targetData: object, deep?: boolean, f
 }
 
 isEachEqual = (data1: any, data2: any, deep?: boolean) => {
+  if (typeOf(data1) !== typeOf(data2)) {
+    return false
+  }
+
   if (!isPlainObject(data1)) {
     // 当是数组的情况
     if (!Array.isArray(data1)) {
