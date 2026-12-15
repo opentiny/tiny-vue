@@ -360,14 +360,18 @@ export const formatNumber = (value: number | string, format: FormatNumberOptions
 export const recoverNumber = (number: number | string, format: FormatNumberOptions = {}): number => {
   const { prefix = '', suffix = '', decimalSeparator = '.' } = format
   let result = number
+  let sign = 1
 
   if (typeof number === 'string') {
-    result = number
-      .replace(new RegExp(`^${prefix}(.+)${suffix}$`), ($1, $2) => $2)
+    const hasAffixes = number.startsWith(prefix) && number.endsWith(suffix)
+    result = hasAffixes ? number.slice(prefix.length, number.length - suffix.length) : number
+    sign = /^\s*-/.test(result) ? -1 : 1
+
+    result = result
       .split(decimalSeparator)
       .map((s) => s.replace(/[^\d]/g, ''))
       .join('.')
   }
 
-  return Number(result)
+  return sign * Number(result)
 }
