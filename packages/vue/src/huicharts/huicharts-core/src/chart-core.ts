@@ -1,4 +1,5 @@
 import { $prefix } from '../common/util'
+import { reserveXAxisNameSpace } from '../utils/axis-name-space'
 import { isObject } from '@opentiny/utils'
 import setExtend from '../common/extend'
 import { DEFAULT_COLORS, SAAS_DEFAULT_COLORS, SAAS_DEFAULT_SAME_COLORS, DEFAULT_THEME } from '../common/constants'
@@ -365,6 +366,7 @@ export default {
           huiChartOption = this.afterConfig(huiChartOption)
         }
 
+        reserveXAxisNameSpace(huiChartOption)
         this.selfSetting(huiChartOption)
         this.setAnimation(huiChartOption)
         this.applyMarks(this.integrateChart.eChartOption)
@@ -387,6 +389,7 @@ export default {
 
     // 初始渲染图表
     renderChart(huiChartOption) {
+      reserveXAxisNameSpace(huiChartOption)
       // 设置默认theme为'cloud-light'
       if (!huiChartOption.theme) {
         huiChartOption.theme = 'cloud-light'
