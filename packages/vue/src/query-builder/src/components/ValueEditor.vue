@@ -120,7 +120,7 @@
 import { defineComponent } from '@opentiny/vue-common'
 import { standardClassnames } from '../defaults'
 import { getFirstOption, parseNumber } from '../utils'
-import { useValueEditor } from '../hooks'
+import { useValueEditor, getTrimmedNumberValue } from '../hooks'
 import ValueSelector from './ValueSelector.vue'
 import Input from './input.vue'
 
@@ -255,7 +255,31 @@ export default defineComponent({
       return !['null', 'notNull'].includes(this.operator)
     }
   },
+  watch: {
+    // 原先由 useValueEditor 内的 useEffect 负责裁值，但它在 computed 中调用会中断组件更新，
+    // 因此改为在组件的 watch 中触发（immediate 覆盖原先 effect 的首帧执行）。
+    value: { handler: 'trimNumberValue', immediate: true },
+    operator: 'trimNumberValue',
+    inputType: 'trimNumberValue',
+    skipHook: 'trimNumberValue'
+  },
   methods: {
+    trimNumberValue() {
+      const trimmed = getTrimmedNumberValue({
+        inputType: this.inputType,
+        operator: this.operator,
+        value: this.value,
+        skipHook: this.skipHook
+      })
+
+      if (trimmed === null) return
+
+      // 原 useEffect 通过 MessageChannel 宏任务异步触发，这里保持异步，
+      // 避免在渲染期间同步修改父组件的 query 状态。
+      this.$nextTick(() => {
+        this.handleOnChange(trimmed)
+      })
+    },
     change(e: any) {
       if (['textarea', 'radio'].includes(this.type)) {
         return this.handleOnChange(e?.target?.value || e)

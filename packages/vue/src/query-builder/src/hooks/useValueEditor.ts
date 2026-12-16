@@ -1,6 +1,6 @@
 import type { ValueEditorProps } from '../ts'
 import { produce } from '../utils/hooks/immer'
-import { useCallback, useEffect, useMemo } from '../utils/hooks/vue-hooks'
+import { useCallback, useMemo } from '../utils/hooks/vue-hooks'
 import { getFirstOption, joinWith, parseNumber, toArray } from '../utils'
 
 export type UseValueEditorParams = Pick<
@@ -17,7 +17,7 @@ export type UseValueEditorParams = Pick<
 >
 
 /**
- * This Effect trims the value if all of the following are true:
+ * This trims the value if all of the following are true:
  *  - `inputType` is "number"
  *  - `operator` is _not_ one of ("between", "notBetween", "in", "notIn")
  *  - `value` is an array _or_ the value is a string containing a comma
@@ -29,29 +29,43 @@ export type UseValueEditorParams = Pick<
  * If its operator changes to "=", the value will be reset to "12" since
  * the "number" input type can't handle arrays or strings with commas.
  *
+ * Returns the trimmed value, or `null` when no trimming is needed.
+ *
+ * 注意：这里原先是一段 useEffect 副作用，现已改为纯函数，由 ValueEditor.vue 的 watch 触发。
+ * 原因是 useValueEditor 是在 computed 中调用的，而 Vue 3 会在微任务（refreshComputed）里
+ * 预求值 computed，此时 hooks.getCurrentInstance() 返回 null，useEffect 推进模拟 Hook 时会
+ * 读取 instance.uid 抛 TypeError，导致组件更新被中断（字段选项晚到后界面不刷新）。
+ */
+export const getTrimmedNumberValue = ({
+  inputType,
+  operator,
+  value,
+  skipHook
+}: Pick<UseValueEditorParams, 'inputType' | 'operator' | 'value' | 'skipHook'>): any => {
+  if (skipHook) return null
+
+  if (
+    inputType === 'number' &&
+    !['between', 'notBetween', 'in', 'notIn'].includes(operator as string) &&
+    ((typeof value === 'string' && value.includes(',')) || Array.isArray(value))
+  ) {
+    return toArray(value)[0] ?? ''
+  }
+
+  return null
+}
+
+/**
  * Returns the value as an array and a change handler for series of editors.
  */
 export const useValueEditor = ({
   handleOnChange,
-  inputType,
   operator,
   value,
   listsAsArrays,
   parseNumbers,
-  values,
-  skipHook
+  values
 }: UseValueEditorParams) => {
-  useEffect(() => {
-    if (skipHook) return
-    if (
-      inputType === 'number' &&
-      !['between', 'notBetween', 'in', 'notIn'].includes(operator) &&
-      ((typeof value === 'string' && value.includes(',')) || Array.isArray(value))
-    ) {
-      handleOnChange(toArray(value)[0] ?? '')
-    }
-  }, [handleOnChange, inputType, operator, skipHook, value])
-
   const valueAsArray = useMemo(() => toArray(value), [value])
 
   const multiValueHandler = useCallback(

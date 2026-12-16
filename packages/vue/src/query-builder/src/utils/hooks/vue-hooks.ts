@@ -54,6 +54,12 @@ function renderHooks(wip: any) {
 function updateWorkInProgressHook() {
   let instance = hooks.getCurrentInstance() as any
 
+  // Vue 3 会在微任务（refreshComputed）中预求值 computed，此时并不处于组件渲染阶段，
+  // hooks.getCurrentInstance() 返回 null。继续推进模拟 Hook 会读取 instance.uid 抛 TypeError，
+  // 导致 computed 所在的组件更新被中断（表现为字段选项晚到后界面不刷新）。
+  // 返回 null 由调用方安全跳过：预求值阶段既不读取也不写入 Fiber 状态，更不产生副作用。
+  if (!instance) return null
+
   if (isVue2) {
     instance = instance.proxy
   }
@@ -104,6 +110,13 @@ export function useReducer(reducer: any, initalState: any) {
   // 获取 Hook
   const hook = updateWorkInProgressHook()
 
+  // 预求值阶段（没有当前实例）无法推进模拟 Hook，只读复用最近一次渲染的 Fiber 头节点。
+  // useState/useReducer 是链上首个 Hook，其 memorizedState 即状态本身，
+  // 这样 state 与 dispatch 的语义保持完整，不污染真实渲染的 Hook 游标。
+  if (!hook) {
+    return getPreEvaluatedReducerState(reducer, initalState)
+  }
+
   if (!currentlyRenderingFiber.alternate) {
     hook.memorizedState = initalState
   }
@@ -111,6 +124,19 @@ export function useReducer(reducer: any, initalState: any) {
   const dispatch = dispatchReducerAction.bind(null, currentlyRenderingFiber, hook, reducer)
 
   return [hook.memorizedState, dispatch]
+}
+
+function getPreEvaluatedReducerState(reducer: any, initalState: any) {
+  const fiber = currentlyRenderingFiber
+  // dispatch 之后 renderHooks 会把 fiber.memorizedState 置空，此时状态保存在 alternate 快照里，
+  // 真实渲染恢复的也是同一个 hook 对象，因此两者都要兜底。
+  const hook = fiber?.memorizedState || fiber?.alternate?.memorizedState
+
+  if (!fiber || !hook) {
+    return [initalState, () => {}]
+  }
+
+  return [hook.memorizedState, dispatchReducerAction.bind(null, fiber, hook, reducer)]
 }
 
 function dispatchReducerAction(fiber: any, hook: any, reducer: any, action: any) {
@@ -122,6 +148,11 @@ function dispatchReducerAction(fiber: any, hook: any, reducer: any, action: any)
 function updateEffectImp(hookFlags: any, create: any, deps: any) {
   // 获取 Hook
   const hook = updateWorkInProgressHook()
+
+  // 预求值阶段（没有当前实例）直接跳过：既不推进 Hook 游标，也不触发副作用，
+  // 避免 effect 在真实渲染之外被重复执行（如 onQueryChange 重复回调）。
+  if (!hook) return
+
   // 如果存在老 Hook 则进行对比
   if (currentHook) {
     const prevEffect = currentHook.memorizedState
