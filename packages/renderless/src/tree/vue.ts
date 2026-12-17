@@ -239,6 +239,29 @@ const initWatcher = ({ watch, props, api, state, isVue2 }) => {
 
   watch(() => props.defaultExpandedKeysHighlight, api.initIsCurrent)
 
+  // currentNodeKey 原先只在 initTreeStore 建 store 时生效一次；挂载后再变化（如 select 单选
+  // 切换选中项、query-builder 新增行先挂占位再选值）高亮不会跟随。这里补齐 prop 驱动的高亮更新。
+  // 未配置 nodeKey 时跳过，保持 api.setCurrentKey 的 nodeKey 必填约束不被破坏。
+  watch(
+    () => props.currentNodeKey,
+    (key) => {
+      if (!props.nodeKey) {
+        return
+      }
+
+      const node = state.store.getNode(key)
+
+      // 与点击路径（tree-node handleClick → clearCurrentStore）对齐：新选中节点接管高亮前，
+      // 先清掉 defaultExpandedKeysHighlight 经 initIsCurrent 写入 currentStore 的独立高亮，
+      // 避免默认高亮节点与新选中节点同时带 is-current。key 尚未命中节点时不清理。
+      if (node) {
+        api.clearCurrentStore(node)
+      }
+
+      api.setCurrentKey(key)
+    }
+  )
+
   watch(() => props.data, api.watchData, { deep: !isVue2 })
 
   watch(() => props.checkboxItems, api.watchCheckboxItems)
