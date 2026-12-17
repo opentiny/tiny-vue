@@ -1,4 +1,5 @@
 import type { IPopconfirmRenderlessParams } from '@/types'
+import { on, off } from '@opentiny/utils'
 
 export const hide =
   ({ state, emit }: Pick<IPopconfirmRenderlessParams, 'state' | 'emit'>) =>
@@ -47,3 +48,43 @@ export const handleDocumentClick =
       api.hide()
     }
   }
+
+export const createHoverClose = ({ state, props, api }: Pick<IPopconfirmRenderlessParams, 'state' | 'props' | 'api'>) => {
+  let hoverCloseTimer: ReturnType<typeof setTimeout> | undefined
+  let popperElement: HTMLElement | undefined
+
+  const cancelHoverClose = () => clearTimeout(hoverCloseTimer)
+  const onHoverLeave = () => {
+    if (props.trigger !== 'hover' || !state.showPopover) {
+      return
+    }
+    cancelHoverClose()
+    hoverCloseTimer = setTimeout(() => {
+      if (props.trigger === 'hover') {
+        state.showPopover = false
+      }
+    }, 200)
+  }
+  const unbindPopperHover = () => {
+    if (popperElement) {
+      off(popperElement, 'mouseenter', cancelHoverClose)
+      off(popperElement, 'mouseleave', onHoverLeave)
+    }
+  }
+  const onPopperCreated = ({ popperElm }: { popperElm: HTMLElement }) => {
+    if (popperElement === popperElm) {
+      return
+    }
+    unbindPopperHover()
+    popperElement = popperElm
+    on(popperElement, 'mouseenter', cancelHoverClose)
+    on(popperElement, 'mouseleave', onHoverLeave)
+  }
+
+  const onReferenceEnter = () => {
+    cancelHoverClose()
+    api.show('hover')
+  }
+
+  return { onReferenceEnter, onHoverLeave, onPopperCreated, cancelHoverClose, unbindPopperHover }
+}
