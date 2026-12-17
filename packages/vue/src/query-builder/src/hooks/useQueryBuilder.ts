@@ -391,8 +391,10 @@ export const useQueryBuilder = <RG extends RuleGroupType | RuleGroupTypeIC>(
   // #region Handle controlled mode vs uncontrolled mode
   const isFirstRender = useRef(true, context)
   // This state variable is only used when the component is uncontrolled
+  // 传入 context（组件实例）：computed 预求值阶段按组件归属恢复自己的状态，避免多实例串状态
   const [queryState, setQueryState] = useState(
-    defaultQuery ? prepareRuleGroup(defaultQuery, { idGenerator }) : createRuleGroup()
+    defaultQuery ? prepareRuleGroup(defaultQuery, { idGenerator }) : createRuleGroup(),
+    context
   )
   // We assume here that if `queryProp` is passed in, and it's not the first render,
   // that `queryProp` has already been prepared, i.e. the user is just passing back

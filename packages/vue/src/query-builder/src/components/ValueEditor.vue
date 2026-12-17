@@ -253,18 +253,26 @@ export default defineComponent({
     },
     show() {
       return !['null', 'notNull'].includes(this.operator)
+    },
+    // 合并裁值相关的依赖为单一 watch 源：同一次更新中多个 prop 同时变化只触发一次裁值，
+    // 避免重复调度 handleOnChange 导致 onQueryChange 被调用两次。
+    // handleOnChange 也在源中：规则从 disabled 恢复后 RuleComponents 会传入新 handler，
+    // 需要重试此前被 disabled 守卫拒绝的裁值（对齐原 useEffect 的依赖列表）。
+    trimSource() {
+      return [this.value, this.operator, this.inputType, this.skipHook, this.handleOnChange]
     }
   },
   watch: {
     // 原先由 useValueEditor 内的 useEffect 负责裁值，但它在 computed 中调用会中断组件更新，
     // 因此改为在组件的 watch 中触发（immediate 覆盖原先 effect 的首帧执行）。
-    value: { handler: 'trimNumberValue', immediate: true },
-    operator: 'trimNumberValue',
-    inputType: 'trimNumberValue',
-    skipHook: 'trimNumberValue'
+    trimSource: { handler: 'trimNumberValue', immediate: true }
   },
   methods: {
     trimNumberValue() {
+      // 隐藏的编辑器（operator 为 null/notNull）不参与裁值：原实现中隐藏分支不读取
+      // allProps，effect 不会执行；保持该行为，避免隐藏编辑器挂载时改写 query 值。
+      if (!this.show) return
+
       const trimmed = getTrimmedNumberValue({
         inputType: this.inputType,
         operator: this.operator,

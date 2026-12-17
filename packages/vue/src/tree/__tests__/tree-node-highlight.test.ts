@@ -21,7 +21,8 @@ const makeData = () => [
   { name: 'registrationMethod', label: '注册方式' }
 ]
 
-const mountTree = () => mountPcMode(Tree, { props: { data: makeData(), nodeKey: 'name', showCheckbox: true } })
+const mountTree = (extra: Record<string, any> = {}) =>
+  mountPcMode(Tree, { props: { data: makeData(), nodeKey: 'name', showCheckbox: true, ...extra } })
 
 describe('tree-node 布尔值监听', () => {
   test('数据引用重建（checked 未变化）不会误触发并抢占当前节点', async () => {
@@ -36,6 +37,28 @@ describe('tree-node 布尔值监听', () => {
 
     // 布尔值没有变化，不应有任何节点抢占 currentNode
     expect(spy).not.toHaveBeenCalled()
+  })
+
+  test('重建后当前节点仍是选中的 formId，且只有它带 is-current', async () => {
+    // 初始化 currentNodeKey 为 formId，模拟字段下拉已选中「表单名称」
+    const wrapper = mountTree({ currentNodeKey: 'formId' })
+    const store = (wrapper.vm as any).state.store
+
+    expect(store.currentNode?.data?.name).toBe('formId')
+
+    // 引用重建：store.setData 重建所有 Node，新 formId 节点应按 currentNodeKey 恢复为当前节点
+    await wrapper.setProps({ data: makeData() })
+    await nextTick()
+    await nextTick()
+
+    // currentNode 应指向重建后的 formId 节点（而非旧的游离节点，也非最后一项）
+    expect(store.currentNode?.data?.name).toBe('formId')
+    expect(store.currentNode).toBe(store.getNode('formId'))
+
+    // 渲染层面：有且仅有「表单名称」带 is-current
+    const highlighted = wrapper.findAll('.tiny-tree-node.is-current')
+    expect(highlighted.length).toBe(1)
+    expect(highlighted[0].text().trim()).toBe('表单名称')
   })
 
   test('checked 真正发生变化时仍然触发', async () => {

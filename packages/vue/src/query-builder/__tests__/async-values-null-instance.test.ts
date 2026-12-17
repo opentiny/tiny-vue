@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest'
+import { hooks } from '@opentiny/vue-common'
 import { useState, useEffect } from '../src/utils/hooks/vue-hooks'
 import { useDeprecatedProps } from '../src/utils/hooks/useDeprecatedProps'
 
@@ -43,5 +44,31 @@ describe('模拟 Hook 在无当前实例（computed 预求值）时的保护', (
     expect(Array.isArray(result)).toBe(true)
     expect(result[0]).toEqual({ combinator: 'and' })
     expect(() => result[1]({ combinator: 'or' })).not.toThrow()
+  })
+
+  test('无当前实例时不复用其他组件的状态（多实例不串状态）', () => {
+    // 组件 A 渲染并记录了自己的状态后，组件 B 在无实例的预求值阶段取状态：
+    // 传入 B 自己的 context 查不到记录，应退化为初始值 + 空 dispatch，而不是拿到 A 的状态。
+    const contextA = {}
+    const contextB = {}
+
+    // 模拟 A 真实渲染：getCurrentInstance 返回 A（uid 存在即可推进模拟 Hook）
+    const instanceA = { uid: 9001, proxy: {}, update: () => {} }
+    const original = hooks.getCurrentInstance
+    hooks.getCurrentInstance = () => instanceA
+    try {
+      useState({ from: 'A' }, contextA)
+    } finally {
+      hooks.getCurrentInstance = original
+    }
+
+    // 预求值阶段（无实例），B 按自己的归属取状态
+    const [stateB, dispatchB] = useState({ from: 'B' }, contextB)
+    expect(stateB).toEqual({ from: 'B' })
+    expect(() => dispatchB({ from: 'B2' })).not.toThrow()
+
+    // 不传 context 时同样退化为初始值，绝不借用最后渲染组件的 Fiber
+    const [stateNoCtx] = useState({ from: 'none' })
+    expect(stateNoCtx).toEqual({ from: 'none' })
   })
 })
