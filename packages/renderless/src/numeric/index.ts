@@ -322,6 +322,12 @@ export const handleInput =
       return
     }
 
+    // userInput 为 null/undefined 时 String() 会得到 "null"/"undefined"，
+    // 与用户输入的同名字符串冲突，导致非法值绕过清理逻辑
+    if (!isNull(state.userInput) && event.target.value === String(state.userInput)) {
+      return
+    }
+
     // 此时为输入了1个有效的: 数字\英文\中文, 或者paste进来
     let value = event.target.value.replace(/^-+/, '-')
 
@@ -356,6 +362,8 @@ export const handleInput =
     event.target.value = isNull(value) ? '' : value
     state.lastInput = value
     state.userInput = value
+
+    emit('input', event)
   }
 
 export const handleInputChange =
