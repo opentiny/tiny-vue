@@ -54,6 +54,12 @@ function renderHooks(wip: any) {
 function updateWorkInProgressHook() {
   let instance = hooks.getCurrentInstance() as any
 
+  // Vue 3 会在微任务（refreshComputed）中预求值 computed，此时并不处于组件渲染阶段，
+  // hooks.getCurrentInstance() 返回 null。继续推进模拟 Hook 会读取 instance.uid 抛 TypeError，
+  // 导致 computed 所在的组件更新被中断（表现为字段选项晚到后界面不刷新）。
+  // 返回 null 由调用方安全跳过：预求值阶段既不读取也不写入 Fiber 状态，更不产生副作用。
+  if (!instance) return null
+
   if (isVue2) {
     instance = instance.proxy
   }
@@ -96,13 +102,22 @@ function updateWorkInProgressHook() {
   return hook
 }
 
-export function useState(initalState: any) {
-  return useReducer(null, initalState)
+export function useState(initalState: any, context?: any) {
+  return useReducer(null, initalState, context)
 }
 
-export function useReducer(reducer: any, initalState: any) {
+// 按组件实例记录状态 Hook（context 为组件实例代理），供 computed 预求值阶段按归属恢复，
+// 避免误用「最后一个使用模拟 Hook 的组件」的 Fiber（多实例场景会串状态）。
+const componentStates = new WeakMap<object, { fiber: any; hook: any }>()
+
+export function useReducer(reducer: any, initalState: any, context?: any) {
   // 获取 Hook
   const hook = updateWorkInProgressHook()
+
+  // 预求值阶段（没有当前实例）无法推进模拟 Hook，按组件归属只读恢复自己的状态。
+  if (!hook) {
+    return getPreEvaluatedReducerState(reducer, initalState, context)
+  }
 
   if (!currentlyRenderingFiber.alternate) {
     hook.memorizedState = initalState
@@ -110,7 +125,23 @@ export function useReducer(reducer: any, initalState: any) {
   // 通过 bind 方法进行缓存当前的组件函数的 Fiber 节点，Vue3 中则是函数组件的实例对象
   const dispatch = dispatchReducerAction.bind(null, currentlyRenderingFiber, hook, reducer)
 
+  if (context) {
+    componentStates.set(context, { fiber: currentlyRenderingFiber, hook })
+  }
+
   return [hook.memorizedState, dispatch]
+}
+
+function getPreEvaluatedReducerState(reducer: any, initalState: any, context?: any) {
+  // 只按调用方组件（context）查找自己的状态；找不到时退化为初始值 + 空 dispatch，
+  // 绝不复用其他组件的 Fiber，防止 A 实例读到 B 实例的 query 并写穿 B 的状态。
+  const entry = context ? componentStates.get(context) : null
+
+  if (!entry) {
+    return [initalState, () => {}]
+  }
+
+  return [entry.hook.memorizedState, dispatchReducerAction.bind(null, entry.fiber, entry.hook, reducer)]
 }
 
 function dispatchReducerAction(fiber: any, hook: any, reducer: any, action: any) {
@@ -122,6 +153,11 @@ function dispatchReducerAction(fiber: any, hook: any, reducer: any, action: any)
 function updateEffectImp(hookFlags: any, create: any, deps: any) {
   // 获取 Hook
   const hook = updateWorkInProgressHook()
+
+  // 预求值阶段（没有当前实例）直接跳过：既不推进 Hook 游标，也不触发副作用，
+  // 避免 effect 在真实渲染之外被重复执行（如 onQueryChange 重复回调）。
+  if (!hook) return
+
   // 如果存在老 Hook 则进行对比
   if (currentHook) {
     const prevEffect = currentHook.memorizedState

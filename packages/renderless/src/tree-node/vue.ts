@@ -127,11 +127,14 @@ const initApi = ({ api, state, dispatch, broadcast, vm, props, treeRoot, nextTic
 const initWatcher = ({ watch, state, api, props }) => {
   watch(() => state.expanded, api.watchExpandedChange)
 
-  watch(() => props.node.indeterminate, api.watchIndeterminate, { deep: true })
+  // 布尔值上不需要 deep：Vue 3 下 props.node 重建时 deep 会让 false → false 也强制触发回调，
+  // 每个节点依次执行 watchChecked → handleSelectChange → store.setCurrentNode(props.node)，
+  // 最终当前高亮节点被最后一项覆盖（tree 数据刷新后高亮错位）。
+  watch(() => props.node.indeterminate, api.watchIndeterminate)
 
-  watch(() => props.node.checked, api.watchChecked, { deep: true })
+  watch(() => props.node.checked, api.watchChecked)
 
-  watch(() => props.node.expanded, api.watchExpanded, { deep: true })
+  watch(() => props.node.expanded, api.watchExpanded)
 }
 
 export const renderless = (
