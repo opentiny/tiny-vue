@@ -17,7 +17,7 @@ import { fillChar } from '../string'
 const daysInMonths = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 const yyyymmddReg = new RegExp(
   '^(\\d{4})(/|-)(((0)?[1-9])|(1[0-2]))((/|-)(((0)?[1-9])|([1-2][0-9])|(3[0-1])))' +
-    '?([ T]((0)?[0-9]|1[0-9]|20|21|22|23):([0-5]?[0-9])((:([0-5]?[0-9]))?(.([0-9]{1,6}))?)?)?$'
+    '?([ T]((0)?[0-9]|1[0-9]|20|21|22|23):([0-5]?[0-9])((:([0-5]?[0-9]))?(\\.([0-9]{1,6}))?)?)?$'
 )
 const mmddyyyyReg = new RegExp(
   '^(((0)?[1-9])|(1[0-2]))(/|-)(((0)?[1-9])|([1-2][0-9])|(3[0-1]))?(/|-)?(\\d{4})' +
@@ -164,7 +164,6 @@ const iso8601DateParser = (m) => {
   const year = Number(m[1])
   const month = m[2] - 1
   const date = Number(m[6])
-  const offset = new Date(year, month, date).getTimezoneOffset()
   const hours = m[12] || 0
   const minutes = m[14] || 0
   const seconds = m[17] || 0
@@ -174,16 +173,12 @@ const iso8601DateParser = (m) => {
   const offsetHours = m[22] || 0
   const offsetMinutes = m[24] || 0
   let daysInMonth = daysInMonths[month]
-  let actHours
-  let actMinutes
   if (isLeapYear(year) && month === 1) {
     daysInMonth += 1
   }
   if (date <= daysInMonth) {
-    if (timeZone === 'Z') {
-      actHours = hours - offset / 60
-      actMinutes = minutes
-    } else {
+    let timezoneOffset = 0
+    if (timeZone !== 'Z') {
       if (!timeZone.includes(':')) {
         timeZone = timeZone.substr(0, 3) + ':' + timeZone.substr(3)
       }
@@ -191,11 +186,19 @@ const iso8601DateParser = (m) => {
         return
       }
 
-      actHours = sign === '+' ? hours - offsetHours - offset / 60 : Number(hours) + Number(offsetHours) - offset / 60
-      actMinutes = sign === '+' ? minutes - offsetMinutes : Number(minutes) + Number(offsetMinutes)
+      timezoneOffset = (Number(offsetHours) * 60 + Number(offsetMinutes)) * (sign === '+' ? 1 : -1)
     }
 
-    return new Date(year, month, date, actHours, actMinutes, seconds, getMilliseconds(milliseconds))
+    // Local midnight can have a different DST offset from the represented instant.
+    const parsedDate = new Date(0)
+    parsedDate.setUTCFullYear(year, month, date)
+    parsedDate.setUTCHours(
+      Number(hours),
+      Number(minutes) - timezoneOffset,
+      Number(seconds),
+      getMilliseconds(milliseconds)
+    )
+    return parsedDate
   }
 }
 

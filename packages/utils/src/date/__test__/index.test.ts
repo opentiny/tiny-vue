@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, beforeEach, afterEach } from 'vitest'
 import {
   isLeapYear,
   toDate,
@@ -40,6 +40,69 @@ describe('日期工具函数测试', () => {
       expect(date).toBeInstanceOf(Date)
       expect(format(date as Date, 'yyyy-MM-dd hh:mm:ss')).toBe('2024-03-20 22:38:41')
       expect(toDateStr('2024-03-20T22:38:41.800', 'yyyy-MM-dd hh:mm:ss')).toBe('2024-03-20 22:38:41')
+    })
+
+    describe('ISO datetime with an explicit timezone across daylight-saving changes', () => {
+      let originalTimezone: string | undefined
+
+      beforeEach(() => {
+        originalTimezone = process.env.TZ
+        process.env.TZ = 'America/New_York'
+      })
+
+      afterEach(() => {
+        if (originalTimezone === undefined) {
+          delete process.env.TZ
+        } else {
+          process.env.TZ = originalTimezone
+        }
+      })
+
+      it('uses native daylight-saving transitions for the fixture', () => {
+        expect(new Date('2026-03-08T06:00:00Z').getTimezoneOffset()).toBe(300)
+        expect(new Date('2026-03-08T08:00:00Z').getTimezoneOffset()).toBe(240)
+        expect(new Date('2026-11-01T04:00:00Z').getTimezoneOffset()).toBe(240)
+        expect(new Date('2026-11-01T07:00:00Z').getTimezoneOffset()).toBe(300)
+      })
+
+      it.each([
+        ['2026-03-08T08:00:00Z', '2026-03-08T08:00:00.000Z'],
+        ['2026-11-01T07:00:00Z', '2026-11-01T07:00:00.000Z'],
+        ['2026-03-08T03:00:00-05:00', '2026-03-08T08:00:00.000Z'],
+        ['2026-11-01T02:00:00-05:00', '2026-11-01T07:00:00.000Z'],
+        ['2026-03-08T13:45:00+05:45', '2026-03-08T08:00:00.000Z'],
+        ['2026-11-01T12:30:00+0530', '2026-11-01T07:00:00.000Z'],
+        ['2026-03-08T08:12:34.123Z', '2026-03-08T08:12:34.123Z'],
+        ['2026-11-01T02:00:00-0500', '2026-11-01T07:00:00.000Z']
+      ])('preserves the instant represented by %s', (value, expected) => {
+        expect(toDate(value)?.toISOString()).toBe(expected)
+      })
+
+      it.each([
+        ['2026-01-15T12:00:00Z', '2026-01-15T12:00:00.000Z'],
+        ['2026-03-08T06:30:00Z', '2026-03-08T06:30:00.000Z'],
+        ['2026-11-01T04:30:00Z', '2026-11-01T04:30:00.000Z'],
+        ['2026-03-08T06:30:00+05:30', '2026-03-08T01:00:00.000Z']
+      ])('retains explicit timezone parsing outside the transition: %s', (value, expected) => {
+        expect(toDate(value)?.toISOString()).toBe(expected)
+      })
+
+      it('formats the correct local time through toDateStr', () => {
+        expect(toDateStr('2026-03-08T08:00:00Z', 'yyyy-MM-dd hh:mm:ss')).toBe('2026-03-08 04:00:00')
+        expect(toDateStr('2026-11-01T07:00:00Z', 'yyyy-MM-dd hh:mm:ss')).toBe('2026-11-01 02:00:00')
+      })
+
+      it('retains local parsing when the input has no timezone', () => {
+        expect(toDate('2026-03-08T03:00:00')?.getTime()).toBe(new Date(2026, 2, 8, 3).getTime())
+        expect(toDate('2026-11-01T03:00:00')?.getTime()).toBe(new Date(2026, 10, 1, 3).getTime())
+        expect(toDate('2026-03-08T03:00:00.123')?.getTime()).toBe(new Date(2026, 2, 8, 3, 0, 0, 123).getTime())
+        expect(toDate('2026-11-01 03:00:00.456')?.getTime()).toBe(new Date(2026, 10, 1, 3, 0, 0, 456).getTime())
+      })
+
+      it('continues to reject invalid calendar dates and unsupported offsets', () => {
+        expect(toDate('2026-02-30T08:00:00Z')).toBeUndefined()
+        expect(toDate('2026-03-08T08:00:00+15:00')).toBeUndefined()
+      })
     })
   })
 
