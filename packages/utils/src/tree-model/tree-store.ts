@@ -412,6 +412,10 @@ export class TreeStore {
     if (currentNode) {
       this.currentNode.isCurrent = true
     }
+
+    // 同步持久化 currentNodeKey：data 引用重建时新 Node 依据 store.currentNodeKey 恢复高亮，
+    // 若不同步，重建后会按挂载时的旧 key（如占位项）恢复，导致高亮错位。
+    this.currentNodeKey = currentNode ? currentNode.key : null
   }
 
   getCurrentNode() {
@@ -422,6 +426,7 @@ export class TreeStore {
     if (isNull(key)) {
       this.currentNode && (this.currentNode.isCurrent = false)
       this.currentNode = null
+      this.currentNodeKey = null
 
       return
     }

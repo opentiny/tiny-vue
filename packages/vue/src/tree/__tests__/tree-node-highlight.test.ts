@@ -72,4 +72,30 @@ describe('tree-node 布尔值监听', () => {
 
     expect(spy).toHaveBeenCalled()
   })
+
+  test('挂载后 currentNodeKey 变化时高亮跟随（新增行先挂占位再选值场景）', async () => {
+    // 模拟 query-builder 新增条件行：先以首项（占位）挂载，随后选中 formId
+    const wrapper = mountTree({ currentNodeKey: 'activityParticipantStage' })
+    const store = (wrapper.vm as any).state.store
+    expect(store.currentNode?.data?.name).toBe('activityParticipantStage')
+
+    await wrapper.setProps({ currentNodeKey: 'formId' })
+    await nextTick()
+
+    expect(store.currentNode?.data?.name).toBe('formId')
+    const highlighted = wrapper.findAll('.tiny-tree-node.is-current')
+    expect(highlighted.length).toBe(1)
+    expect(highlighted[0].text().trim()).toBe('表单名称')
+
+    // 再叠加 data 引用重建：高亮仍应保持在 formId（currentNodeKey 已持久化）
+    await wrapper.setProps({ data: makeData() })
+    await nextTick()
+    await nextTick()
+
+    expect(store.currentNode?.data?.name).toBe('formId')
+    expect(store.currentNode).toBe(store.getNode('formId'))
+    const highlighted2 = wrapper.findAll('.tiny-tree-node.is-current')
+    expect(highlighted2.length).toBe(1)
+    expect(highlighted2[0].text().trim()).toBe('表单名称')
+  })
 })
