@@ -98,4 +98,48 @@ describe('tree-node 布尔值监听', () => {
     expect(highlighted2.length).toBe(1)
     expect(highlighted2[0].text().trim()).toBe('表单名称')
   })
+
+  test('currentNodeKey 变化接管 defaultExpandedKeysHighlight 的默认高亮，仅新节点带 is-current', async () => {
+    // 默认高亮走 initIsCurrent → state.currentStore，独立于 store.currentNode；
+    // prop 驱动的选中需要像点击路径一样先清掉这份默认高亮，否则两个节点同时高亮
+    const wrapper = mountTree({
+      defaultExpandedKeys: ['activityParticipantStage'],
+      defaultExpandedKeysHighlight: 'activityParticipantStage'
+    })
+    // initIsCurrent 带 debounce(20)，等待防抖计时器执行完成
+    await new Promise((resolve) => setTimeout(resolve, 50))
+    await nextTick()
+
+    const state = (wrapper.vm as any).state
+    expect(state.currentStore.flag).toBe(true)
+    expect(state.store.getNode('activityParticipantStage').isCurrent).toBe(true)
+
+    await wrapper.setProps({ currentNodeKey: 'formId' })
+    await nextTick()
+
+    expect(state.store.currentNode?.data?.name).toBe('formId')
+    // 默认高亮已被清理，只有新选中节点带 is-current
+    expect(state.store.getNode('activityParticipantStage').isCurrent).toBe(false)
+    const highlighted = wrapper.findAll('.tiny-tree-node.is-current')
+    expect(highlighted.length).toBe(1)
+    expect(highlighted[0].text().trim()).toBe('表单名称')
+  })
+
+  test('空数据挂载后 currentNodeKey 先到、data 晚到，仍能选中目标节点', async () => {
+    const wrapper = mountPcMode(Tree, {
+      props: { data: [], nodeKey: 'name', showCheckbox: true, currentNodeKey: 'formId' }
+    })
+    const store = (wrapper.vm as any).state.store
+    expect(store.currentNode).toBeNull()
+
+    await wrapper.setProps({ data: makeData() })
+    await nextTick()
+    await nextTick()
+
+    expect(store.currentNode?.data?.name).toBe('formId')
+    expect(store.currentNode).toBe(store.getNode('formId'))
+    const highlighted = wrapper.findAll('.tiny-tree-node.is-current')
+    expect(highlighted.length).toBe(1)
+    expect(highlighted[0].text().trim()).toBe('表单名称')
+  })
 })

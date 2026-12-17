@@ -63,6 +63,48 @@ describe('TreeStore currentNodeKey 持久化', () => {
     expect(store.getNode('~')?.isCurrent).toBe(false)
   })
 
+  it('目标节点尚未创建时，setCurrentNodeKey 应保留请求的 key，数据晚到后恢复高亮', () => {
+    // 空数据挂载：formId 节点尚不存在
+    const store = new TreeStore({
+      key: 'name',
+      data: [],
+      props: { children: 'children', label: 'label' }
+    })
+
+    store.setCurrentNodeKey('formId')
+
+    // 未命中节点也要保留 key，供后续 Node 构造恢复高亮
+    expect(store.currentNodeKey).toBe('formId')
+    expect(store.currentNode).toBeNull()
+
+    // 数据晚到：新 Node 依据 store.currentNodeKey 选中 formId
+    store.setData(makeData())
+
+    expect(store.currentNode?.data?.name).toBe('formId')
+    expect(store.currentNode).toBe(store.getNode('formId'))
+    expect(store.currentNode?.isCurrent).toBe(true)
+  })
+
+  it('未命中 key 时清除旧高亮，且 null 仍立即清空 currentNodeKey', () => {
+    const store = createStore('~')
+    const placeholder = store.getNode('~')
+    expect(placeholder?.isCurrent).toBe(true)
+
+    // 切到尚不存在的 key：旧节点高亮应清除，key 保留等待数据
+    store.setCurrentNodeKey('lateKey')
+    expect(placeholder?.isCurrent).toBe(false)
+    expect(store.currentNode).toBeNull()
+    expect(store.currentNodeKey).toBe('lateKey')
+
+    // null 清空行为保持不变：不保留 key，晚到数据不应恢复高亮
+    store.setCurrentNodeKey(null)
+    expect(store.currentNodeKey).toBeNull()
+
+    store.setData([...makeData(), { name: 'lateKey', label: '晚到字段' }])
+    expect(store.currentNode).toBeNull()
+    expect(store.getNode('lateKey')?.isCurrent).toBe(false)
+  })
+
   it('点击切换当前节点后再重建，高亮跟随最后一次点击', () => {
     const store = createStore()
 

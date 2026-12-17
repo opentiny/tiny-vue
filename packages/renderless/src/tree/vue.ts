@@ -244,7 +244,22 @@ const initWatcher = ({ watch, props, api, state, isVue2 }) => {
   // 未配置 nodeKey 时跳过，保持 api.setCurrentKey 的 nodeKey 必填约束不被破坏。
   watch(
     () => props.currentNodeKey,
-    (key) => props.nodeKey && api.setCurrentKey(key)
+    (key) => {
+      if (!props.nodeKey) {
+        return
+      }
+
+      const node = state.store.getNode(key)
+
+      // 与点击路径（tree-node handleClick → clearCurrentStore）对齐：新选中节点接管高亮前，
+      // 先清掉 defaultExpandedKeysHighlight 经 initIsCurrent 写入 currentStore 的独立高亮，
+      // 避免默认高亮节点与新选中节点同时带 is-current。key 尚未命中节点时不清理。
+      if (node) {
+        api.clearCurrentStore(node)
+      }
+
+      api.setCurrentKey(key)
+    }
   )
 
   watch(() => props.data, api.watchData, { deep: !isVue2 })

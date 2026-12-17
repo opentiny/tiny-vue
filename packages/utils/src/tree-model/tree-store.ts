@@ -433,7 +433,16 @@ export class TreeStore {
 
     const node = this.getNode(key)
 
-    node && this.setCurrentNode(node)
+    if (node) {
+      this.setCurrentNode(node)
+    } else {
+      // 目标节点尚未创建（如数据晚到）时保留请求的 key：后续 Node 构造依据
+      // store.currentNodeKey 恢复高亮，数据到达后仍能选中目标节点。
+      // 旧 currentNode 的高亮一并清除，避免残留（null 清空行为在上方分支保持不变）。
+      this.currentNode && (this.currentNode.isCurrent = false)
+      this.currentNode = null
+      this.currentNodeKey = key
+    }
   }
 
   setUserCurrentNode(node: any) {
