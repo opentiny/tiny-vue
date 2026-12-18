@@ -114,7 +114,7 @@ function getLengthInUtf8(string) {
   let count = 0
 
   for (let i = 0; i < len; i++) {
-    let charCode = string.charCodeAt(i)
+    let charCode = string.codePointAt(i)
 
     /* istanbul ignore else */
     if (charCode <= 0x007f) {
@@ -125,6 +125,7 @@ function getLengthInUtf8(string) {
       count += 3
     } else {
       count += 4
+      i++
     }
   }
 
