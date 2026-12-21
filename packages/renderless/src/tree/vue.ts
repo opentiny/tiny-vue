@@ -10,7 +10,7 @@
  *
  */
 
-import { debounce } from '@opentiny/utils'
+import { debounce, isNull } from '@opentiny/utils'
 import {
   computedShowEmptyText,
   closeMenu,
@@ -249,7 +249,10 @@ const initWatcher = ({ watch, props, api, state, isVue2 }) => {
         return
       }
 
-      const node = state.store.getNode(key)
+      // nullish key 不查节点：getNode(null) 会走 getNodeKey(this.key, null) 读 null[key] 抛错，
+      // 导致 setCurrentKey(null) 的清空分支执行不到，旧选中与持久化 key 残留。
+      // 直接交给 setCurrentKey 走清空分支。
+      const node = isNull(key) ? null : state.store.getNode(key)
 
       // 与点击路径（tree-node handleClick → clearCurrentStore）对齐：新选中节点接管高亮前，
       // 先清掉 defaultExpandedKeysHighlight 经 initIsCurrent 写入 currentStore 的独立高亮，

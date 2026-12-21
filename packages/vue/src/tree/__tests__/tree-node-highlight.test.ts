@@ -125,6 +125,30 @@ describe('tree-node 布尔值监听', () => {
     expect(highlighted[0].text().trim()).toBe('表单名称')
   })
 
+  test('currentNodeKey 置为 null 时清除选中与持久化 key，且不抛错', async () => {
+    const wrapper = mountTree({ currentNodeKey: 'formId' })
+    const store = (wrapper.vm as any).state.store
+    expect(store.currentNode?.data?.name).toBe('formId')
+
+    // null 走 setCurrentKey 的清空分支：getNode(null) 会读 null[key] 抛错，
+    // 因此回调必须在查节点前跳过 nullish key
+    await wrapper.setProps({ currentNodeKey: null })
+    await nextTick()
+
+    expect(store.currentNode).toBeNull()
+    expect(store.currentNodeKey).toBeNull()
+    expect(store.getNode('formId').isCurrent).toBe(false)
+    expect(wrapper.findAll('.tiny-tree-node.is-current').length).toBe(0)
+
+    // 置空后再重建数据，不应按旧 key 恢复高亮
+    await wrapper.setProps({ data: makeData() })
+    await nextTick()
+    await nextTick()
+
+    expect(store.currentNode).toBeNull()
+    expect(wrapper.findAll('.tiny-tree-node.is-current').length).toBe(0)
+  })
+
   test('空数据挂载后 currentNodeKey 先到、data 晚到，仍能选中目标节点', async () => {
     const wrapper = mountPcMode(Tree, {
       props: { data: [], nodeKey: 'name', showCheckbox: true, currentNodeKey: 'formId' }
