@@ -10,7 +10,7 @@
  *
  */
 
-import { debounce } from '@opentiny/utils'
+import { debounce, isNull } from '@opentiny/utils'
 import {
   computedShowEmptyText,
   closeMenu,
@@ -238,6 +238,32 @@ const initWatcher = ({ watch, props, api, state, isVue2 }) => {
   watch(() => props.defaultExpandedKeys, api.watchDefaultExpandedKeys)
 
   watch(() => props.defaultExpandedKeysHighlight, api.initIsCurrent)
+
+  // currentNodeKey 原先只在 initTreeStore 建 store 时生效一次；挂载后再变化（如 select 单选
+  // 切换选中项、query-builder 新增行先挂占位再选值）高亮不会跟随。这里补齐 prop 驱动的高亮更新。
+  // 未配置 nodeKey 时跳过，保持 api.setCurrentKey 的 nodeKey 必填约束不被破坏。
+  watch(
+    () => props.currentNodeKey,
+    (key) => {
+      if (!props.nodeKey) {
+        return
+      }
+
+      // nullish key 不查节点：getNode(null) 会走 getNodeKey(this.key, null) 读 null[key] 抛错，
+      // 导致 setCurrentKey(null) 的清空分支执行不到，旧选中与持久化 key 残留。
+      // 直接交给 setCurrentKey 走清空分支。
+      const node = isNull(key) ? null : state.store.getNode(key)
+
+      // 与点击路径（tree-node handleClick → clearCurrentStore）对齐：新选中节点接管高亮前，
+      // 先清掉 defaultExpandedKeysHighlight 经 initIsCurrent 写入 currentStore 的独立高亮，
+      // 避免默认高亮节点与新选中节点同时带 is-current。key 尚未命中节点时不清理。
+      if (node) {
+        api.clearCurrentStore(node)
+      }
+
+      api.setCurrentKey(key)
+    }
+  )
 
   watch(() => props.data, api.watchData, { deep: !isVue2 })
 
