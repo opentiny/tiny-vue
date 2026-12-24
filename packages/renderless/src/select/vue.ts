@@ -287,6 +287,27 @@ const initState = ({
     getIcon: computed(() => api.computedGetIcon()),
     getTagType: computed(() => api.computedGetTagType()),
     isSelectAll: computed(() => state.selectCls === 'checked-sur'),
+    remoteSelectableOptions: computed(() =>
+      props.remote && props.multiple && props.showAlloption === true
+        ? state.options.filter(
+            (option) =>
+              option.visible &&
+              option.state.visible &&
+              !option.state.disabled &&
+              !option.state.groupDisabled &&
+              !option.required &&
+              !option.created
+          )
+        : []
+    ),
+    resultsSelectCls: computed(() => {
+      if (!props.remote) return state.filteredSelectCls
+
+      const options = state.remoteSelectableOptions
+      const selected = options.filter((option) => option.state.itemSelected).length
+
+      return selected === 0 ? 'check' : selected === options.length ? 'checked-sur' : 'halfselect'
+    }),
     autoHideDownIcon: (() => {
       if (designConfig?.state && 'autoHideDownIcon' in designConfig.state) {
         return designConfig.state.autoHideDownIcon
