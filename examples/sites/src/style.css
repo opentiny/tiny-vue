@@ -49,6 +49,59 @@ strong {
   z-index: 1000;
   top: 12px;
   left: 210px;
+  view-transition-name: docs-search;
+}
+
+/*
+ * 公共头部使用 View Transition 做主题圆形切换。
+ * 顶栏、搜索框、浮动设置是 fixed/absolute 层，不会进入 root 快照，
+ * 切换时会先于内容区变成新主题，从深色切到浅色时尤其明显。
+ * 将它们单独捕获，并在过渡期间保持旧快照，避免闪烁。
+ */
+.opentiny-design-header,
+.tinyui-design-header {
+  view-transition-name: docs-header;
+}
+
+.float-settings {
+  view-transition-name: docs-settings;
+}
+
+::view-transition-group(docs-header),
+::view-transition-group(docs-search),
+::view-transition-group(docs-settings) {
+  animation: none;
+  z-index: 1001;
+}
+
+::view-transition-image-pair(docs-header),
+::view-transition-image-pair(docs-search),
+::view-transition-image-pair(docs-settings) {
+  isolation: isolate;
+}
+
+::view-transition-old(docs-header),
+::view-transition-new(docs-header),
+::view-transition-old(docs-search),
+::view-transition-new(docs-search),
+::view-transition-old(docs-settings),
+::view-transition-new(docs-settings) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(docs-header),
+::view-transition-old(docs-search),
+::view-transition-old(docs-settings) {
+  opacity: 1;
+  z-index: 2;
+}
+
+::view-transition-new(docs-header),
+::view-transition-new(docs-search),
+::view-transition-new(docs-settings) {
+  opacity: 0;
+  z-index: 1;
 }
 
 .DocSearch.DocSearch-Container {
