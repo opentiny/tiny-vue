@@ -13,6 +13,7 @@
       :reference="reference"
       @show="handleEmit('show')"
       @hide="handleEmit('hide')"
+      @created="onPopperCreated"
     >
       <template #header>
         <div data-tag="tiny-popconfirm-header" class="flex items-center leading-6 sm:pt-1">
@@ -73,7 +74,12 @@
         </div>
       </template>
       <template #reference>
-        <div class="inline-block" @click="show('click')" @mouseover="show('hover')">
+        <div
+          class="inline-block"
+          @click="show('click')"
+          @mouseenter="onReferenceEnter"
+          @mouseleave="onHoverLeave"
+        >
           <slot name="reference"></slot>
         </div>
       </template>
