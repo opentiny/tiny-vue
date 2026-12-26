@@ -17,6 +17,20 @@ export default {
       codeFiles: ['basic-usage.vue']
     },
     {
+      demoId: 'menu-icon',
+      name: {
+        'zh-CN': '菜单图标',
+        'en-US': 'Menu Icons'
+      },
+      desc: {
+        'zh-CN':
+          '在菜单项的 <code>icon</code> 字段配置返回 VNode 的渲染函数，可在各级标题前显示图标。使用 <code>@opentiny/vue-common</code> 导出的 <code>h</code> 创建节点，回调可读取响应式状态切换图标。',
+        'en-US':
+          'Configure an <code>icon</code> render function returning a VNode on each menu item to display icons before titles at any level. Create nodes with <code>h</code> from <code>@opentiny/vue-common</code>. The callback can read reactive state to switch icons.'
+      },
+      codeFiles: ['menu-icon.vue']
+    },
+    {
       demoId: 'overflow',
       name: {
         'zh-CN': '超出显示',
@@ -166,12 +180,12 @@ export default {
       support: {
         value: true
       },
-      description: '支持自定义工具栏和 Logo。',
+      description: '支持自定义工具栏、Logo 和各级菜单项图标。',
       cloud: {
         value: false
       },
-      apis: ['toolbar', 'logo'],
-      demos: ['slot-toolbar', 'slot-logo']
+      apis: ['toolbar', 'logo', 'data'],
+      demos: ['slot-toolbar', 'slot-logo', 'menu-icon']
     },
     {
       id: 'navigation',

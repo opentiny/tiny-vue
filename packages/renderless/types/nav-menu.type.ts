@@ -1,11 +1,11 @@
-import type { ComputedRef, ExtractPropTypes } from 'vue'
+import type { ComputedRef, ExtractPropTypes, VNode } from 'vue'
 import type { navMenuProps } from '@/nav-menu/src'
 import type { ISharedRenderlessFunctionParams, ISharedRenderlessParamUtils } from './shared.type'
 
 export type INavMenuProps = ExtractPropTypes<typeof navMenuProps>
 
 export interface menuItemType {
-  id: number
+  id: string | number
   isFullUrl: boolean
   pid: string
   route: string
@@ -13,6 +13,7 @@ export interface menuItemType {
   url: string
   children?: menuItemType[]
   target?: string
+  icon?: () => VNode
 }
 
 export interface whitchSubMenuType {
@@ -30,11 +31,12 @@ export interface INavMenuState {
   showMore: boolean
   showPopmenu: boolean
   enterMoreMenu: boolean
+  defaultActiveId: string | number | null
   timer: number
   activeIndex: number
   subActiveIndex: number
   selectedIndex: number
-  subItemSelectedIndex: number
+  subItemSelectedIndex: number | string
   moreItemSelectedIndex: number
   subIndex: number
   isShowSetting: boolean
@@ -74,7 +76,8 @@ export interface INavMenuApi {
   skip: (item: menuItemType, flag: boolean) => void
   hidePopmenu: (item: menuItemType) => void
   getPoint: () => number
-  clickMenu: (item: menuItemType, index: number, parentIndex: number) => void
+  clickMenu: (item: menuItemType, index: number | string, parentIndex?: number) => void
+  getLastChildSelected: (item: menuItemType, index: number | string, parentIndex: number) => boolean
   unMounted: () => void
   mounted: () => void
   classify: () => void

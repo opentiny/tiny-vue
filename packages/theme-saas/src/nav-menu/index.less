@@ -9,6 +9,17 @@
   @apply py-0 px-16;
   @apply flex;
 
+  &__item-icon {
+    @apply inline-flex items-center justify-center align-middle;
+    @apply w-4 h-4 mr-1;
+    fill: currentcolor;
+
+    > svg {
+      @apply w-full h-full;
+      fill: inherit;
+    }
+  }
+
   .menu-container {
     @apply flex-1;
     @apply text-center;

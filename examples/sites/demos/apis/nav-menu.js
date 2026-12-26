@@ -24,8 +24,9 @@ export default {
           type: 'IDataItem[]',
           defaultValue: '',
           desc: {
-            'zh-CN': '设置导航菜单的数据',
-            'en-US': 'Set the navigation menu data'
+            'zh-CN': '设置导航菜单的数据。各级菜单项可通过 icon 配置返回 VNode 的渲染函数，在标题前显示图标。',
+            'en-US':
+              'Set the navigation menu data. Each menu item can provide an icon render function returning a VNode to display an icon before its title.'
           },
           mode: ['pc'],
           pcDemo: 'basic-usage'
@@ -144,6 +145,7 @@ interface IMenuItem {
   target: string
   title: string
   url: string
+  icon?: () => VNode
 }`
     },
     {
@@ -153,6 +155,7 @@ interface IMenuItem {
 interface IDataItem {
   title: string
   url: string
+  icon?: () => VNode
   children?: IDataItem[]
 }`
     },

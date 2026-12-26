@@ -25,6 +25,23 @@
   padding: 0 var(--tv-NavMenu-padding);
   box-shadow: var(--tv-NavMenu-box-shadow);
 
+  &__item-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tv-NavMenu-item-icon-size);
+    height: var(--tv-NavMenu-item-icon-size);
+    margin-right: var(--tv-NavMenu-item-icon-margin-right);
+    vertical-align: middle;
+    fill: currentcolor;
+
+    > svg {
+      width: 100%;
+      height: 100%;
+      fill: inherit;
+    }
+  }
+
   > .slot-logo {
     float: left;
     fill: var(--tv-NavMenu-slot-logo-icon-color);
@@ -272,6 +289,12 @@
             margin-top: 4px;
 
             &.third-title {
+              height: auto;
+
+              > ul {
+                list-style: none;
+              }
+
               > a,
               > span {
                 color: var(--tv-NavMenu-popmenu-text-color);
@@ -364,6 +387,7 @@
         margin: 0;
 
         .@{nav-menu-prefix-cls}__sub-menu-title {
+          height: auto;
           padding: 18px 35px 0 12px;
 
           &.@{nav-menu-prefix-cls}__sub-menu-title-blank {
@@ -382,6 +406,10 @@
           line-height: 40px;
           padding: 0 35px 0 12px;
           margin: 0;
+
+          &.third-title {
+            height: auto;
+          }
         }
       }
     }

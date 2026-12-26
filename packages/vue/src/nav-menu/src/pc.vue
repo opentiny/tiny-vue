@@ -45,8 +45,10 @@
             @mouseenter="showSubMenu(item.children, { index }, $event)"
             @mouseleave="willHideSubMenu"
             @click="clickMenu(item, index)"
-            >{{ item.title }}</component
           >
+            <item-icon v-if="item.icon" :render-icon="item.icon" />
+            {{ item.title }}
+          </component>
         </li>
       </ul>
     </div>
@@ -99,6 +101,7 @@
                 @mouseleave="leaveMoreMune"
                 @click="clickMenu(item, index)"
               >
+                <item-icon v-if="item.icon" :render-icon="item.icon" />
                 {{ item.title }}
               </component>
               <icon-chevron-right v-if="item.children" class="more-icon" aria-hidden="true"></icon-chevron-right>
@@ -131,50 +134,19 @@
                     @mouseleave="handleTitleMouseleave"
                     :class="{ selected: index === state.subIndex && state.subItemSelectedIndex === -1 }"
                   >
+                    <item-icon v-if="group.icon" :render-icon="group.icon" />
                     {{ group.title }}
                   </component>
                   <icon-chevron-right v-if="group.url" class="go-to-icon" aria-hidden="true"></icon-chevron-right>
                 </li>
-                <li
+                <nav-menu-item
                   v-for="(item, i) in group.children"
                   :key="i + (item.title || '')"
-                  class="sub-item"
-                  :class="{
-                    'only-secondary-title': !group.title && !state.subMenu[i].children,
-                    'third-title': item.children && item.children.length
-                  }"
-                  role="listitem"
-                >
-                  <component
-                    :is="getTag(item)"
-                    :to="getRoute(item)"
-                    role="menuitem"
-                    @click="clickMenu(item, i, index)"
-                    :class="{
-                      selected: getLastChildSelected(item, i, index)
-                    }"
-                  >
-                    {{ item.title }}
-                  </component>
-
-                  <ul v-if="item.children && item.children.length" role="menu">
-                    <li
-                      v-for="(subItem, j) in item.children"
-                      :key="j + (subItem.title || '')"
-                      class="sub-item"
-                      role="listitem"
-                    >
-                      <component
-                        :is="getTag(subItem)"
-                        :to="getRoute(subItem)"
-                        role="menuitem"
-                        @click="clickMenu(subItem)"
-                      >
-                        {{ subItem.title }}
-                      </component>
-                    </li>
-                  </ul>
-                </li>
+                  :item="item"
+                  :index="i"
+                  :parent-index="index"
+                  :secondary="!group.title"
+                />
               </ul>
             </li>
           </ul>
@@ -198,6 +170,8 @@ import { renderless, api } from '@opentiny/vue-renderless/nav-menu/vue'
 import { props, setup, defineComponent } from '@opentiny/vue-common'
 import { iconSetting, iconChevronRight, iconSandwichCollapse, iconSandwichExpand } from '@opentiny/vue-icon'
 import Tooltip from '@opentiny/vue-tooltip'
+import ItemIcon from './item-icon'
+import NavMenuItem from './menu-item.vue'
 
 export default defineComponent({
   props: [
@@ -213,11 +187,16 @@ export default defineComponent({
     'defaultActive'
   ],
   components: {
+    ItemIcon,
+    NavMenuItem,
     TinyTooltip: Tooltip,
     IconSetting: iconSetting(),
     IconChevronRight: iconChevronRight(),
     IconSandwichCollapse: iconSandwichCollapse(),
     IconSandwichExpand: iconSandwichExpand()
+  },
+  provide() {
+    return { navMenu: this }
   },
   setup(props, context) {
     return setup({ props, context, renderless, api })

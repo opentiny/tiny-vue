@@ -20,7 +20,7 @@ import type {
 import { omitText } from '@opentiny/utils'
 import { isEmptyObject, isObject } from '@opentiny/utils'
 import { PopupManager } from '@opentiny/utils'
-import { mapTree } from '../grid/static'
+import { mapTree, findTree } from '../grid/static'
 import { transformTreeData } from '@opentiny/utils'
 import { on, off } from '@opentiny/utils'
 import { xss } from '@opentiny/utils'
@@ -109,6 +109,10 @@ class CloneObject {
 
   traverseObject(node, newObject) {
     Object.keys(node).forEach((key) => {
+      if (key === 'icon') {
+        newObject.icon = node.icon
+        return
+      }
       if (/^(name|url|route|title|name|children)$/.test(key)) {
         let alias = key
 
@@ -171,7 +175,8 @@ export const initData =
         id: item.id,
         pid: item.pid,
         isFullUrl: props.allowFullUrl && isFullUrl(router),
-        target: item.target
+        target: item.target,
+        icon: item.icon
       }
     }
 
@@ -445,21 +450,21 @@ const updateMenuSelectedState = (
   state: INavMenuState,
   api: INavMenuApi,
   item: menuItemType,
-  index: number,
+  index: number | string,
   parentIndex: number
 ): void => {
   if (state.defaultActiveId) {
     state.defaultActiveId = item.id
     state.selectedIndex = -1
   }
-  if (state.enterMenu) {
+  if (state.enterMenu && typeof index === 'number') {
     state.subIndex = -1
     state.subItemSelectedIndex = -1
     api.setActiveMenu(index)
   }
   if (state.enterMoreMenu) {
     state.selectedIndex = -1
-    state.moreItemSelectedIndex = index
+    state.moreItemSelectedIndex = state.subActiveIndex
   } else {
     state.subItemSelectedIndex = index
     state.subIndex = parentIndex
@@ -468,7 +473,7 @@ const updateMenuSelectedState = (
 
 export const clickMenu =
   ({ api, props, state }: Pick<INavMenuRenderlessParams, 'api' | 'props' | 'state'>) =>
-  (item: menuItemType, index: number, parentIndex: number): void => {
+  (item: menuItemType, index: number | string, parentIndex = -1): void => {
     if (index === undefined) {
       return
     }
@@ -618,7 +623,7 @@ export const handleTitleMouseenter =
     const rect = target.getBoundingClientRect()
     const res = omitText(text, font, rect.width + 2)
 
-    if (target && res.o) {
+    if (target && (res.o || target.scrollWidth > target.clientWidth)) {
       const tooltip = vm.$refs.tooltip
       tooltip.state.referenceElm = target
       tooltip.state.popperElm && (tooltip.state.popperElm.style.display = 'none')
@@ -639,19 +644,8 @@ export const handleTitleMouseleave =
 
 export const getMoreSelected =
   ({ state }: Pick<INavMenuRenderlessParams, 'state'>) =>
-  (): void => {
-    let isSelected = false
-    if (state?.more.length) {
-      state.more.forEach((item) => {
-        if (item?.id === state.defaultActiveId) {
-          isSelected = true
-        } else if (item?.children?.length) {
-          isSelected = getSelectedState(item.children, state.defaultActiveId)
-        }
-      })
-    }
-    return isSelected
-  }
+  (): boolean =>
+    getSelectedState(state.more, state.defaultActiveId)
 
 export const getTabSelected =
   ({ state }: Pick<INavMenuRenderlessParams, 'state'>) =>
@@ -678,24 +672,11 @@ export const getLeftSelected =
 
 export const getLastChildSelected =
   ({ state }: Pick<INavMenuRenderlessParams, 'state'>) =>
-  (item, i, index): void => {
+  (item: menuItemType, i: number | string, index: number): boolean => {
     let isSelected =
       item?.id === state.defaultActiveId || (i === state.subItemSelectedIndex && index === state.subIndex)
     return isSelected
   }
 
-const getSelectedState = (itemData, id) => {
-  let isSelected = false
-  itemData.forEach((data) => {
-    if (data?.id === id) {
-      isSelected = true
-    } else if (data?.children?.length) {
-      data?.children.forEach((dataChildren) => {
-        if (dataChildren?.id === id) {
-          isSelected = true
-        }
-      })
-    }
-  })
-  return isSelected
-}
+const getSelectedState = (itemData: menuItemType[], id: INavMenuState['defaultActiveId']): boolean =>
+  Boolean(findTree(itemData, (item) => item.id === id, {}))
