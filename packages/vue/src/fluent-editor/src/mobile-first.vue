@@ -17,7 +17,6 @@
 <script lang="ts">
 import { renderless, api } from '@opentiny/vue-renderless/fluent-editor/vue'
 import { props, $prefix, setup, defineComponent } from '@opentiny/vue-common'
-import FluentEditor from '@opentiny/fluent-editor'
 import '@opentiny/fluent-editor/style.css'
 import {
   IconEditorAlignCenter,
@@ -53,6 +52,7 @@ import {
   IconFullscreen
 } from '@opentiny/vue-icon'
 import ImageViewer from '@opentiny/vue-image-viewer'
+import { loadFluentEditor } from './load-fluent-editor'
 
 export default defineComponent({
   name: $prefix + 'FluentEditor',
@@ -117,7 +117,7 @@ export default defineComponent({
       renderless,
       api,
       extendOptions: {
-        FluentEditor
+        loadFluentEditor
       }
     })
   }

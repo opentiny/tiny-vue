@@ -1,54 +1,64 @@
-import type { ISharedRenderlessParamHooks, IMindMapProps } from '@/types'
+import type { IMindMapProps, ISharedRenderlessParamHooks, ISharedRenderlessParamUtils } from '@/types'
 import { importData, initEvent } from '.'
+
+interface IMindElixir {
+  init: (data: unknown) => void
+}
+
+type IMindElixirConstructor = (new (options: Record<string, unknown>) => IMindElixir) & {
+  ['new']: (topic: string) => unknown
+}
 
 export const api = []
 export const renderless = (
   props: IMindMapProps,
-  { getCurrentInstance, onMounted, onUnmounted, watch }: ISharedRenderlessParamHooks,
-
-  { emit },
-  {
-    MindElixir
-  }: {
-    MindElixir
-  }
+  { onMounted, onUnmounted, watch }: ISharedRenderlessParamHooks,
+  { emit, vm }: ISharedRenderlessParamUtils,
+  { loadMindElixir }: { loadMindElixir: () => Promise<IMindElixirConstructor> }
 ) => {
   const api: Record<string, any> = {}
   let destoryListener: (() => void) | null = null
-  onMounted(() => {
-    const instance = getCurrentInstance()
-    if (!instance) {
-      throw new Error(
-        'Can not find instance. Please open Issue: https://github.com/opentiny/tiny-vue/issues/new/choose'
-      )
+  let disposed = false
+  let render: IMindElixir | null = null
+  let MindElixir: IMindElixirConstructor | null = null
+
+  const syncModelValue = () => {
+    if (!render || !MindElixir) {
+      return
     }
-    const mindmap: HTMLElement = instance.refs.mindmap as HTMLElement
-    const render = new MindElixir({
+
+    if (props.modelValue) {
+      emit('beforeImport', { render, data: props.modelValue })
+      importData(render, props.modelValue)
+      emit('afterImport', { render, data: props.modelValue })
+    } else {
+      render.init(MindElixir.new('root'))
+    }
+  }
+
+  // watch 必须在 setup 同步注册。Vue2 在 await 之后会丢失当前实例，watcher 会绑到兜底 VM 上。
+  watch(() => props.modelValue, syncModelValue, { deep: true })
+
+  onMounted(async () => {
+    MindElixir = await loadMindElixir()
+
+    if (disposed || !MindElixir) {
+      return
+    }
+
+    render = new MindElixir({
       contextMenu: false,
       toolBar: false,
       nodeMenu: false,
       ...(props.options ?? {}),
-      el: mindmap
+      el: vm.$refs.mindmap
     })
     destoryListener = initEvent(render, emit)
     emit('create', render)
-
-    watch(
-      () => props.modelValue,
-      () => {
-        if (props.modelValue) {
-          emit('beforeImport', { render, data: props.modelValue })
-          importData(render, props.modelValue)
-          emit('afterImport', { render, data: props.modelValue })
-        } else {
-          const root = MindElixir.new('root')
-          render.init(root)
-        }
-      },
-      { deep: true, immediate: true }
-    )
+    syncModelValue()
   })
   onUnmounted(() => {
+    disposed = true
     destoryListener?.()
   })
   return api

@@ -910,6 +910,10 @@ export const mounted =
 export const beforeUnmount =
   ({ state, api, vm }) =>
   () => {
+    if (!state.quill) {
+      return
+    }
+
     const toolbar = state.quill.getModule('toolbar')
 
     state.quill.uploader.options && (state.quill.uploader.options.handler = null)
@@ -1122,6 +1126,10 @@ const getToolbarTitle = (t) => {
 export const setToolbarTitle =
   ({ state, t }) =>
   () => {
+    if (!state.quill) {
+      return
+    }
+
     const tips = getToolbarTitle(t)
     const container = state.quill.container.parentNode
     for (let i = 0, l = tips.length; i < l; i++) {
