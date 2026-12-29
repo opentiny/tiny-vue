@@ -131,7 +131,8 @@ export default defineComponent({
     'check-change',
     'check',
     'collapse-change',
-    'node-collapse'
+    'node-collapse',
+    'menu-collapse-change'
   ],
   components: {
     TinyTree: Tree,

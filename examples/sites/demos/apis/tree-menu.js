@@ -538,6 +538,19 @@ export default {
           meta: {
             stable: '3.27.0'
           }
+        },
+        {
+          name: 'menu-collapse-change',
+          type: '(collapsed: boolean) => void',
+          defaultValue: '',
+          desc: {
+            'zh-CN':
+              '通过 show-expand 底部按钮切换折叠状态，或点击节点使菜单从底部折叠状态恢复展开时触发。参数为 true 表示折叠，false 表示展开。',
+            'en-US':
+              'Triggered when the show-expand bottom button toggles the collapsed state, or when a node click expands the menu from this state. The argument is true when collapsed and false when expanded.'
+          },
+          mode: ['pc'],
+          pcDemo: 'show-expand'
         }
       ],
       methods: [

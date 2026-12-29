@@ -1,5 +1,8 @@
 <template>
-  <tiny-tree-menu :data="treeData" show-expand></tiny-tree-menu>
+  <div>
+    <tiny-tree-menu :data="treeData" show-expand @menu-collapse-change="handleCollapseChange"></tiny-tree-menu>
+    <p class="collapse-state">菜单折叠状态：{{ isCollapsed }}</p>
+  </div>
 </template>
 
 <script>
@@ -12,6 +15,7 @@ export default {
   },
   data() {
     return {
+      isCollapsed: false,
       treeData: [
         {
           id: 100,
@@ -126,6 +130,11 @@ export default {
           customIcon: iconFile()
         }
       ]
+    }
+  },
+  methods: {
+    handleCollapseChange(collapsed) {
+      this.isCollapsed = collapsed
     }
   }
 }

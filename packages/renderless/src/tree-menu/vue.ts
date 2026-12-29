@@ -127,7 +127,7 @@ export const renderless = (
     setCurrentNode: setCurrentNode({ vm }),
     getCurrentNode: getCurrentNode({ vm }),
     getTree: getTree({ vm }),
-    handleToggleMenu: handleToggleMenu({ state, vm }),
+    handleToggleMenu: handleToggleMenu({ state, vm, emit }),
     computedTreeStyle: computedTreeStyle({ props })
   })
 

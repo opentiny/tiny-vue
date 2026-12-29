@@ -1,9 +1,12 @@
 <template>
-  <tiny-tree-menu :data="treeData" show-expand></tiny-tree-menu>
+  <div>
+    <tiny-tree-menu :data="treeData" show-expand @menu-collapse-change="handleCollapseChange"></tiny-tree-menu>
+    <p class="collapse-state">菜单折叠状态：{{ isCollapsed }}</p>
+  </div>
 </template>
 
 <script setup>
-import { reactive } from 'vue'
+import { reactive, ref } from 'vue'
 import { TinyTreeMenu } from '@opentiny/vue'
 import { iconApp, iconExpressSearch, iconTotal, iconUnfreeze, iconFile } from '@opentiny/vue-icon'
 
@@ -121,4 +124,8 @@ const treeData = reactive([
     customIcon: iconFile()
   }
 ])
+const isCollapsed = ref(false)
+const handleCollapseChange = (collapsed) => {
+  isCollapsed.value = collapsed
+}
 </script>

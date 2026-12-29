@@ -124,6 +124,7 @@ export const nodeClick =
     emit('node-click', nodeData, node)
     if (props.showExpand && state.isExpand) {
       state.isExpand = false
+      emit('menu-collapse-change', false)
     }
   }
 export const checkChange = (emit) => (data, checked, indeterminate) => {
@@ -194,7 +195,7 @@ export const getCurrentNode =
   }
 
 export const handleToggleMenu =
-  ({ state, vm }) =>
+  ({ state, vm, emit }) =>
   (type) => {
     state.isExpand = !state.isExpand
     if (type === 'expand') {
@@ -203,6 +204,7 @@ export const handleToggleMenu =
       state.nodeKey = vm.$refs.tree.getCurrentKey()
       vm.$refs.tree.expandAllNodes(false)
     }
+    emit('menu-collapse-change', state.isExpand)
   }
 export const computedTreeStyle =
   ({ props }) =>
