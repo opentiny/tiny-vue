@@ -44,6 +44,15 @@ export default defineConfig((config) => {
     define: {
       'process.env': env
     },
+    resolve: {
+      extensions: ['.js', '.ts', '.tsx', '.vue', '.json'],
+      alias: [
+        {
+          find: /^@opentiny\/vue$/,
+          replacement: pathResolve('../../packages/vue/index.ts')
+        }
+      ]
+    },
     test: {
       css: { include: [/\/theme(?:-saas)?\/src\/split\/index\.less\?inline$/] },
       open: false,

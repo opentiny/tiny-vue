@@ -133,12 +133,13 @@ const initApi = ({ api, state, service, emit, props, nextTick, FluentEditor, Upl
 }
 
 const mergeApi = (args) => {
-  let { api, state, service, emit, props, vm, i18n, watch, nextTick, useBreakpoint } = args
+  let { api, publicApi, state, service, emit, props, vm, i18n, watch, nextTick, useBreakpoint } = args
   let { constants, FluentEditor, UploaderDfls, Delta, defaultOptions } = args
 
   Object.assign(api, {
     init: init({
       api,
+      publicApi,
       emit,
       props,
       service,
@@ -158,7 +159,7 @@ const mergeApi = (args) => {
     handleUploadImage: handleUploadImage({ state, api, FluentEditor, Delta, UploaderDfls }),
     handlers: handlers({ api }),
     mounted: mounted({ api, props, state, i18n, watch }),
-    beforeUnmount: beforeUnmount({ api, state, vm }),
+    beforeUnmount: beforeUnmount({ api, publicApi, state, vm }),
     computePreviewOptions: computePreviewOptions({ props, state, constants, api }),
     handleDblclick: handleDblclick({ props, api }),
     textChange: textChange({ emit, vm, state, props, api }),
@@ -183,6 +184,7 @@ const bindPublicApi = (api, impl) => {
 }
 
 const bootEditor = ({
+  api,
   impl,
   state,
   service,
@@ -204,7 +206,7 @@ const bootEditor = ({
 
   initApi({ api: impl, state, service, emit, props, nextTick, FluentEditor, UploaderDfls, Delta, vm, t, mode })
 
-  const args = { api: impl, state, service, emit, props, vm, i18n, watch, nextTick, useBreakpoint }
+  const args = { api: impl, publicApi: api, state, service, emit, props, vm, i18n, watch, nextTick, useBreakpoint }
 
   Object.assign(args, { constants, FluentEditor, UploaderDfls, Delta, defaultOptions })
 
@@ -265,6 +267,7 @@ export const renderless = (
   api.computePreviewOptions = computePreviewOptions({ props, state, constants, api })
   api.computeZIndex = computeZIndex({ constants, props })
   bindPublicApi(api, impl)
+  api.doPreview = doPreview({ props, state, nextTick })
 
   initWatch({ watch, state, api, props, vm })
 
@@ -276,6 +279,7 @@ export const renderless = (
     }
 
     UploaderDfls = bootEditor({
+      api,
       impl,
       state,
       service,

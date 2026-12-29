@@ -1,10 +1,10 @@
 import { describe, expect, test } from 'vitest'
-import { Button, FluentEditor, MindMap } from '@opentiny/vue'
+import * as TinyVue from '@opentiny/vue'
 
 describe('tiny-vue barrel import in vitest', () => {
   test('should import Button, FluentEditor and MindMap from @opentiny/vue without throwing', () => {
-    expect(Button).toBeTruthy()
-    expect(FluentEditor).toBeTruthy()
-    expect(MindMap).toBeTruthy()
+    expect(TinyVue.Button).toBeTruthy()
+    expect(TinyVue.FluentEditor).toBeTruthy()
+    expect(TinyVue.MindMap).toBeTruthy()
   })
 })

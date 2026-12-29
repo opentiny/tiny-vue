@@ -21,11 +21,22 @@ export const renderless = (
   let disposed = false
   let render: IMindElixir | null = null
   let MindElixir: IMindElixirConstructor | null = null
+  let lastSyncedSnapshot: string | null = null
+
+  const getModelSnapshot = () => JSON.stringify(props.modelValue ?? null)
 
   const syncModelValue = () => {
     if (!render || !MindElixir) {
       return
     }
+
+    const snapshot = getModelSnapshot()
+
+    if (snapshot === lastSyncedSnapshot) {
+      return
+    }
+
+    lastSyncedSnapshot = snapshot
 
     if (props.modelValue) {
       emit('beforeImport', { render, data: props.modelValue })

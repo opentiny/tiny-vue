@@ -47,6 +47,19 @@ export default defineConfig((config) => {
     define: {
       'process.env': env
     },
+    resolve: {
+      extensions: ['.js', '.ts', '.tsx', '.vue', '.json'],
+      alias: [
+        {
+          find: /^@opentiny\/vue$/,
+          replacement: pathResolve('../../packages/vue/index.ts')
+        },
+        {
+          find: /^@opentiny\/vue-icon\/(.*)$/,
+          replacement: `${pathResolve('../../packages/vue-icon/src')}/$1`
+        }
+      ]
+    },
     test: {
       css: { include: [/\/theme(?:-saas)?\/src\/split\/index\.less\?inline$/] },
       open: false,
@@ -69,6 +82,9 @@ export default defineConfig((config) => {
         'vue': path.resolve('node_modules/vue/dist/vue.esm.js'),
         '@vue/test-utils': path.resolve('node_modules/@vue/test-utils'),
         '@tiptap/vue': '@tiptap/vue-2',
+        '@vue/babel-helper-vue-jsx-merge-props': path.resolve(
+          'node_modules/@vue/babel-helper-vue-jsx-merge-props/dist/helper.js'
+        ),
         ...getAlias(2)
       }
     }

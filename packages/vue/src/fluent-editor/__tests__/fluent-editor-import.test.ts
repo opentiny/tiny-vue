@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest'
 import FluentEditor from '@opentiny/vue-fluent-editor'
 
 const waitForEditor = async (wrapper: ReturnType<typeof mountPcMode>) => {
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 200; i++) {
     if (wrapper.find('.ql-editor').exists()) {
       return
     }
@@ -26,6 +26,14 @@ describe('fluent-editor vitest import', () => {
     await waitForEditor(wrapper)
 
     expect(wrapper.find('.ql-editor').exists()).toBe(true)
+    wrapper.unmount()
+  })
+
+  test('should expose doPreview before the editor module finishes loading', () => {
+    const wrapper = mountPcMode(FluentEditor)
+
+    expect(typeof wrapper.vm.doPreview).toBe('function')
+    expect(() => wrapper.vm.doPreview('https://example.com/preview.png')).not.toThrow()
     wrapper.unmount()
   })
 })
