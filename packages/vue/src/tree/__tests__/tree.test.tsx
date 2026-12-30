@@ -1,7 +1,8 @@
 import { mountPcMode } from '@opentiny-internal/vue-test-utils'
 import { nextTick } from 'vue'
-import { describe, expect, test, vi } from 'vitest'
+import { afterEach, describe, expect, test, vi } from 'vitest'
 import Tree from '@opentiny/vue-tree'
+import { ptBR, use, zhCN } from '@opentiny/vue-locale'
 
 const data = [
   {
@@ -198,4 +199,32 @@ describe('PC Mode', () => {
   test.todo('insertBefore 为 Tree 的一个节点的前面增加一个节点')
 
   test.todo('insertAfter 根据节点数据在父节点下插入一个子节点')
+
+  describe('pt-BR locale', () => {
+    afterEach(() => {
+      use(zhCN)
+    })
+
+    test('labels the edit, delete and add actions and warns before deleting a leaf', async () => {
+      use(ptBR)
+      const wrapper = mount(Tree, {
+        props: { data: [{ id: 1, label: 'Item' }], nodeKey: 'id' },
+        attachTo: document.body
+      })
+      ;(wrapper.vm as any).openEdit()
+      await nextTick()
+
+      const actions = wrapper.findAll('.tiny-tree-node__content-right > span[title]')
+      expect(actions.map((action) => action.attributes('title'))).toEqual([
+        'Editar',
+        'Excluir',
+        'Adicionar nó dependente'
+      ])
+
+      await actions[1].find('svg').trigger('click')
+      await nextTick()
+      expect(document.body.textContent).toContain('Os dados excluídos não podem ser restaurados.')
+      wrapper.unmount()
+    })
+  })
 })
