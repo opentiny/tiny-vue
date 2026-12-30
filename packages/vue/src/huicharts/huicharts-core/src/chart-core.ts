@@ -1,4 +1,5 @@
 import { $prefix } from '../common/util'
+import { reserveXAxisNameSpace } from '../utils/axis-name-space'
 import { isObject } from '@opentiny/utils'
 import setExtend from '../common/extend'
 import { DEFAULT_COLORS, SAAS_DEFAULT_COLORS, SAAS_DEFAULT_SAME_COLORS, DEFAULT_THEME } from '../common/constants'
@@ -257,6 +258,31 @@ export default {
     }
   },
   methods: {
+    readChartWidth() {
+      const chartRef = this.$refs.chartRef
+
+      if (chartRef && chartRef.clientWidth) return chartRef.clientWidth
+
+      if (typeof this.width === 'number' && this.width > 0) return this.width
+
+      if (typeof this.width === 'string') {
+        const matched = this.width.trim().match(/^(\d+(\.\d+)?)(px)?$/)
+
+        if (matched) return Number(matched[1])
+      }
+
+      return 0
+    },
+    applyAxisNameSpace(options) {
+      if (!options || typeof options !== 'object') return options
+
+      reserveXAxisNameSpace(options, {
+        chartWidth: this.readChartWidth(),
+        extendXAxis: this.extend && this.extend.xAxis
+      })
+
+      return options
+    },
     selfSetting(options) {
       const echartsSettings = [
         'grid',
@@ -367,6 +393,7 @@ export default {
 
         this.selfSetting(huiChartOption)
         this.setAnimation(huiChartOption)
+        this.applyAxisNameSpace(huiChartOption)
         this.applyMarks(this.integrateChart.eChartOption)
         this.integrateChart.refresh(cloneDeep(huiChartOption))
         if (this.colorMode !== 'default') {
@@ -400,6 +427,7 @@ export default {
 
       // 判断是否为huicharts自定义图表
       if (this.isSelfChart) {
+        this.applyAxisNameSpace(huiChartOption)
         this.integrateChart.init(this.$refs.chartRef)
         if (this.colorMode !== 'default') {
           huiChartOption.color = this.computedChartColor()
@@ -409,6 +437,7 @@ export default {
       } else {
         this.selfSetting(huiChartOption)
         this.setAnimation(huiChartOption)
+        this.applyAxisNameSpace(huiChartOption)
 
         // theme为ecahrts主题参数
         const theme = this.themeName || this.theme || DEFAULT_THEME
