@@ -121,4 +121,61 @@ describe('recoverNumber', () => {
   it('应该正确处理不同小数分隔符', () => {
     expect(recoverNumber('1234,56', { decimalSeparator: ',' })).toBe(1234.56)
   })
+
+  it('preserves the sign of negative integers', () => {
+    expect(recoverNumber('-1234')).toBe(-1234)
+  })
+
+  it('preserves the sign of negative fractions below one', () => {
+    expect(recoverNumber('-0.56')).toBe(-0.56)
+  })
+
+  it('recovers grouped negative numbers', () => {
+    expect(recoverNumber('-1,234,567.89', { groupSeparator: ',' })).toBe(-1234567.89)
+  })
+
+  it('round trips negative numbers with custom separators', () => {
+    const format = { groupSize: 3, groupSeparator: ' ', decimalSeparator: ',' }
+
+    expect(recoverNumber(formatNumber(-1234.56, format), format)).toBe(-1234.56)
+  })
+
+  it('round trips negative numbers with literal currency affixes', () => {
+    const format = { groupSize: 3, prefix: '$', suffix: ' USD' }
+    const formatted = formatNumber(-1234.56, format)
+
+    expect(formatted).toBe('$-1,234.56 USD')
+    expect(recoverNumber(formatted, format)).toBe(-1234.56)
+  })
+
+  it('round trips positive formatted numbers', () => {
+    const format = { groupSize: 3, prefix: '$', suffix: ' USD' }
+
+    expect(recoverNumber(formatNumber(1234.56, format), format)).toBe(1234.56)
+  })
+
+  it('round trips formatted zero', () => {
+    const format = { fraction: 2, prefix: '$', suffix: ' USD' }
+
+    expect(recoverNumber(formatNumber(0, format), format)).toBe(0)
+  })
+
+  it('keeps hyphenated prefixes separate from the numeric sign', () => {
+    const format = { groupSize: 3, prefix: '$-', suffix: ' USD' }
+
+    expect(recoverNumber(formatNumber(1234.56, format), format)).toBe(1234.56)
+    expect(recoverNumber(formatNumber(-1234.56, format), format)).toBe(-1234.56)
+  })
+
+  it('does not treat a hyphenated suffix as a numeric sign', () => {
+    const format = { groupSize: 3, prefix: '$', suffix: '-USD' }
+
+    expect(recoverNumber(formatNumber(1234.56, format), format)).toBe(1234.56)
+  })
+
+  it('preserves numeric inputs', () => {
+    expect(recoverNumber(-1234.56)).toBe(-1234.56)
+    expect(recoverNumber(1234.56)).toBe(1234.56)
+    expect(recoverNumber(0)).toBe(0)
+  })
 })
