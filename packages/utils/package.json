@@ -26,6 +26,7 @@
     "xss": "1.0.14"
   },
   "devDependencies": {
+    "jsdom": "^21.0.0",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plugin-dts": "~4.3.0",
