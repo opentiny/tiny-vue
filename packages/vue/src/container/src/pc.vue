@@ -19,6 +19,7 @@
     </div>
     <div :style="state.mainStyle" class="tiny-container__main">
       <slot></slot>
+      <slot name="right"></slot>
     </div>
     <div v-if="state.showFooter" :style="state.footerStyle" class="tiny-container__footer">
       <slot name="footer"></slot>

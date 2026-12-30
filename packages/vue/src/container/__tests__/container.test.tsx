@@ -98,4 +98,32 @@ describe('PC Mode', () => {
     await nextTick()
     expect(wrapper.find('#mine_footer').text()).contain('自定义插槽内容')
   })
+
+  test('should mount right slot content and trigger mounted hook', async () => {
+    const mountedSlots: string[] = []
+    const createProbe = (id: string) => ({
+      name: id,
+      mounted() {
+        mountedSlots.push(id)
+      },
+      template: `<div id="${id}">${id}</div>`
+    })
+
+    const wrapper = mount(Container, {
+      slots: {
+        header: '<div>header</div>',
+        aside: createProbe('left-menu'),
+        right: createProbe('map-container'),
+        footer: '<div></div>'
+      }
+    })
+
+    await wrapper.vm.$nextTick()
+
+    expect(wrapper.find('#left-menu').exists()).toBe(true)
+    expect(mountedSlots).toContain('left-menu')
+    expect(wrapper.find('.tiny-container__main #map-container').exists()).toBe(true)
+    expect(mountedSlots).toContain('map-container')
+    wrapper.unmount()
+  })
 })
