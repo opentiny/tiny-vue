@@ -20,6 +20,7 @@ const openLink = (url, target = '_blank') => {
 export const init =
   ({
     api,
+    publicApi,
     emit,
     props,
     service,
@@ -106,8 +107,10 @@ export const init =
 
     state.quill.enable(false)
 
-    state.quill.on('selection-change', api.selectionChange)
-    state.quill.on('text-change', api.textChange)
+    const eventApi = publicApi || api
+
+    state.quill.on('selection-change', eventApi.selectionChange)
+    state.quill.on('text-change', eventApi.textChange)
 
     if (state.content) {
       if (props.dataType) {
@@ -118,7 +121,7 @@ export const init =
         state.quill.clipboard.dangerouslyPasteHTML(temp)
       }
 
-      api.textChange()
+      eventApi.textChange()
     }
 
     if (!props.disabled) {
@@ -908,8 +911,13 @@ export const mounted =
   }
 
 export const beforeUnmount =
-  ({ state, api, vm }) =>
+  ({ state, api, publicApi, vm }) =>
   () => {
+    if (!state.quill) {
+      api.removeFullscreenchange?.()
+      return
+    }
+
     const toolbar = state.quill.getModule('toolbar')
 
     state.quill.uploader.options && (state.quill.uploader.options.handler = null)
@@ -938,8 +946,10 @@ export const beforeUnmount =
     api.removeFullscreenchange()
     api.removeHandleComposition()
     api.unbindTableToolsScroll()
-    state.quill.off('selection-change', api.selectionChange)
-    state.quill.off('text-change', api.textChange)
+    const eventApi = publicApi || api
+
+    state.quill.off('selection-change', eventApi.selectionChange)
+    state.quill.off('text-change', eventApi.textChange)
     off(state.quill.container, 'click', state.linkClickHandler, true)
     state.linkClickHandler = null
     state.quill = null
@@ -1122,6 +1132,10 @@ const getToolbarTitle = (t) => {
 export const setToolbarTitle =
   ({ state, t }) =>
   () => {
+    if (!state.quill) {
+      return
+    }
+
     const tips = getToolbarTitle(t)
     const container = state.quill.container.parentNode
     for (let i = 0, l = tips.length; i < l; i++) {

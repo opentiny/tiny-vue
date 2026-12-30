@@ -42,6 +42,11 @@ const getAlias = (vueVersion: string | number, theme = '', design?: string) => {
     '@opentiny/vue-mobile-first-example/docs': pathFromWorkspaceRoot('examples/docs/components/mobile-first'),
     '@opentiny/vue-mobile-example/docs': pathFromWorkspaceRoot('examples/docs/components/mobile'),
     '@opentiny/vue-example/docs': pathFromWorkspaceRoot('examples/docs/components/pc'),
+    // 这两个包挂在组件包自己的 node_modules 下，示例工程无法从根目录解析；补 alias 后才能预构建，避免首次访问时 Vite 重载页面
+    'mind-elixir': pathFromWorkspaceRoot('packages/vue/src/mind-map/node_modules/mind-elixir'),
+    '@opentiny/fluent-editor': pathFromWorkspaceRoot(
+      'packages/vue/src/fluent-editor/node_modules/@opentiny/fluent-editor'
+    ),
     ...getComponentAlias()
   }
 
@@ -87,6 +92,8 @@ const getOptimizeDeps = (vueVersion: string | number) => {
       'echarts-wordcloud',
       'echarts',
       'streamsaver',
+      '@opentiny/fluent-editor',
+      'mind-elixir',
       vueVersion === 2 ? '@vue/babel-helper-vue-jsx-merge-props' : ''
     ].filter((item) => !!item),
     exclude: ['@opentiny/vue-search-box', '@opentiny/vue-search-box-saas']

@@ -1,9 +1,9 @@
 <template>
   <tiny-fluent-editor
-    ref="fluentEditorRef"
     v-model="content"
     :before-editor-init="beforeEditorInit"
     :options="editorOptions"
+    @ready="onReady"
   ></tiny-fluent-editor>
 </template>
 
@@ -53,19 +53,18 @@ export default {
 
       FluentEditor.register('formats/good', GoodStyle)
       FluentEditor.register('formats/bad', BadStyle)
+    },
+    onReady(quill) {
+      const toolbar = quill.getModule('toolbar')
+
+      toolbar.addHandler('good', function (value) {
+        this.quill.format('good', value ? '#5cb300' : '')
+      })
+
+      toolbar.addHandler('bad', function (value) {
+        this.quill.format('bad', value ? '#f23030' : '')
+      })
     }
-  },
-  mounted() {
-    const fluentEditor = this.$refs.fluentEditorRef.state.quill
-    const toolbar = fluentEditor.getModule('toolbar')
-
-    toolbar.addHandler('good', function (value) {
-      this.quill.format('good', value ? '#5cb300' : '')
-    })
-
-    toolbar.addHandler('bad', function (value) {
-      this.quill.format('bad', value ? '#f23030' : '')
-    })
   }
 }
 </script>

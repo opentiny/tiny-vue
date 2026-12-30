@@ -9,6 +9,11 @@ global.ResizeObserver = class ResizeObserver {
   disconnect() {}
 }
 
+// jsdom 未实现 execCommand，FluentEditor 初始化图片模块时会调用它
+if (typeof document.execCommand !== 'function') {
+  document.execCommand = () => false
+}
+
 // @vue/test-utils 2.5 在 attachTo 时调用 app.onUnmount（Vue 3.5+ API）
 vi.mock('vue', async (importOriginal) => {
   const vue = await importOriginal<typeof import('vue')>()

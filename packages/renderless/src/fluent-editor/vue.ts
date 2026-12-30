@@ -133,12 +133,13 @@ const initApi = ({ api, state, service, emit, props, nextTick, FluentEditor, Upl
 }
 
 const mergeApi = (args) => {
-  let { api, state, service, emit, props, vm, i18n, watch, nextTick, useBreakpoint } = args
+  let { api, publicApi, state, service, emit, props, vm, i18n, watch, nextTick, useBreakpoint } = args
   let { constants, FluentEditor, UploaderDfls, Delta, defaultOptions } = args
 
   Object.assign(api, {
     init: init({
       api,
+      publicApi,
       emit,
       props,
       service,
@@ -158,7 +159,7 @@ const mergeApi = (args) => {
     handleUploadImage: handleUploadImage({ state, api, FluentEditor, Delta, UploaderDfls }),
     handlers: handlers({ api }),
     mounted: mounted({ api, props, state, i18n, watch }),
-    beforeUnmount: beforeUnmount({ api, state, vm }),
+    beforeUnmount: beforeUnmount({ api, publicApi, state, vm }),
     computePreviewOptions: computePreviewOptions({ props, state, constants, api }),
     handleDblclick: handleDblclick({ props, api }),
     textChange: textChange({ emit, vm, state, props, api }),
@@ -174,11 +175,53 @@ const mergeApi = (args) => {
   })
 }
 
+const PUBLIC_METHODS = api.filter((name) => name !== 'state')
+
+const bindPublicApi = (api, impl) => {
+  PUBLIC_METHODS.forEach((name) => {
+    api[name] = (...args) => impl[name]?.(...args)
+  })
+}
+
+const bootEditor = ({
+  api,
+  impl,
+  state,
+  service,
+  emit,
+  props,
+  nextTick,
+  FluentEditor,
+  vm,
+  t,
+  mode,
+  i18n,
+  watch,
+  useBreakpoint,
+  constants
+}) => {
+  const { DEFAULTS: UploaderDfls } = FluentEditor.imports['modules/uploader']
+  const Delta = FluentEditor.imports.delta
+  const defaultOptions = defaultOption({ FluentEditor, state, mentionObj: props.mentionObj })
+
+  initApi({ api: impl, state, service, emit, props, nextTick, FluentEditor, UploaderDfls, Delta, vm, t, mode })
+
+  const args = { api: impl, publicApi: api, state, service, emit, props, vm, i18n, watch, nextTick, useBreakpoint }
+
+  Object.assign(args, { constants, FluentEditor, UploaderDfls, Delta, defaultOptions })
+
+  mergeApi(args)
+
+  return UploaderDfls
+}
+
 const initWatch = ({ watch, state, api, props, vm }) => {
   watch(
     () => props.modelValue,
     (value) => {
-      if (checkTableISEndElement(vm.$refs.editor.children[0])) {
+      const editorRoot = vm.$refs.editor?.children?.[0]
+
+      if (editorRoot && checkTableISEndElement(editorRoot)) {
         state.content = value + '<p><br></p><p><br></p>'
       } else {
         state.content = value
@@ -209,29 +252,61 @@ export const renderless = (
   props,
   { reactive, watch, onMounted, onBeforeUnmount, computed },
   { service, emit, i18n, constants, nextTick, vm, t, useBreakpoint, mode },
-  { FluentEditor }
+  { loadFluentEditor }
 ) => {
   const api = {}
-  const { DEFAULTS: UploaderDfls } = FluentEditor.imports['modules/uploader']
-  const Delta = FluentEditor.imports.delta
+  const impl = {}
   const state = initState({ reactive, computed, api, props })
-  const defaultOptions = defaultOption({ FluentEditor, state, mentionObj: props.mentionObj })
+  // useBreakpoint 内部会注册 onBeforeUnmount，必须在 setup 同步阶段调用
+  const breakpoint = useBreakpoint()
+  const getBreakpoint = () => breakpoint
+  let UploaderDfls = null
+  let unmounted = false
 
-  initApi({ api, state, service, emit, props, nextTick, FluentEditor, UploaderDfls, Delta, vm, t, mode })
-
-  const args = { api, state, service, emit, props, vm, i18n, watch, nextTick, useBreakpoint }
-
-  Object.assign(args, { constants, FluentEditor, UploaderDfls, Delta, defaultOptions })
-
-  mergeApi(args)
+  api.state = state
+  api.computePreviewOptions = computePreviewOptions({ props, state, constants, api })
+  api.computeZIndex = computeZIndex({ constants, props })
+  bindPublicApi(api, impl)
+  api.doPreview = doPreview({ props, state, nextTick })
 
   initWatch({ watch, state, api, props, vm })
 
-  onMounted(api.mounted)
+  onMounted(async () => {
+    const FluentEditor = await loadFluentEditor()
+
+    if (unmounted) {
+      return
+    }
+
+    UploaderDfls = bootEditor({
+      api,
+      impl,
+      state,
+      service,
+      emit,
+      props,
+      nextTick,
+      FluentEditor,
+      vm,
+      t,
+      mode,
+      i18n,
+      watch,
+      useBreakpoint: getBreakpoint,
+      constants
+    })
+    impl.mounted()
+  })
+
   onBeforeUnmount(() => {
-    UploaderDfls.handler = null
-    UploaderDfls.imagePasteFailCallback = null
-    api.beforeUnmount()
+    unmounted = true
+
+    if (UploaderDfls) {
+      UploaderDfls.handler = null
+      UploaderDfls.imagePasteFailCallback = null
+    }
+
+    impl.beforeUnmount?.()
   })
 
   return api

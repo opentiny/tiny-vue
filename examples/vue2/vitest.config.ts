@@ -47,6 +47,19 @@ export default defineConfig((config) => {
     define: {
       'process.env': env
     },
+    resolve: {
+      extensions: ['.js', '.ts', '.tsx', '.vue', '.json'],
+      alias: [
+        {
+          find: /^@opentiny\/vue$/,
+          replacement: pathResolve('../../packages/vue/index.ts')
+        },
+        {
+          find: /^@opentiny\/vue-icon\/(.*)$/,
+          replacement: `${pathResolve('../../packages/vue-icon/src')}/$1`
+        }
+      ]
+    },
     test: {
       css: { include: [/\/theme(?:-saas)?\/src\/split\/index\.less\?inline$/] },
       open: false,
@@ -58,11 +71,20 @@ export default defineConfig((config) => {
       },
       include: ['../../packages/vue/src/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
       exclude: ['../../packages/vue/src/**/{node_modules,dist}/**'],
+      server: {
+        deps: {
+          // fluent-editor / quill 的 ESM 入口缺少文件后缀，Vitest 直接按 Node 解析会失败
+          inline: ['@opentiny/fluent-editor', 'quill']
+        }
+      },
       alias: {
         '@vue/composition-api': path.resolve('node_modules/@vue/composition-api'),
         'vue': path.resolve('node_modules/vue/dist/vue.esm.js'),
         '@vue/test-utils': path.resolve('node_modules/@vue/test-utils'),
         '@tiptap/vue': '@tiptap/vue-2',
+        '@vue/babel-helper-vue-jsx-merge-props': path.resolve(
+          'node_modules/@vue/babel-helper-vue-jsx-merge-props/dist/helper.js'
+        ),
         ...getAlias(2)
       }
     }
