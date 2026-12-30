@@ -5,9 +5,18 @@ import type {
   ISharedRenderlessParamHooks
 } from '@/types'
 import { on, off } from '@opentiny/utils'
-import { show, hide, confirm, handleEmit, handleDocumentClick } from './index'
+import { show, hide, confirm, handleEmit, handleDocumentClick, createHoverClose } from './index'
 
-export const api = ['state', 'show', 'hide', 'confirm', 'handleEmit']
+export const api = [
+  'state',
+  'show',
+  'hide',
+  'confirm',
+  'handleEmit',
+  'onReferenceEnter',
+  'onHoverLeave',
+  'onPopperCreated'
+]
 
 export const renderless = (
   props: IPopconfirmProps,
@@ -24,19 +33,30 @@ export const renderless = (
     )
   })
 
+  const { onReferenceEnter, onHoverLeave, onPopperCreated, cancelHoverClose, unbindPopperHover } = createHoverClose({
+    state,
+    props,
+    api
+  })
+
   Object.assign(api, {
     state,
     show: show({ state, emit, props }),
     hide: hide({ state, emit }),
     confirm: confirm({ state, api }),
     handleEmit: handleEmit({ state, emit, vm }),
-    handleDocumentClick: handleDocumentClick({ api, vm })
+    handleDocumentClick: handleDocumentClick({ api, vm }),
+    onReferenceEnter,
+    onHoverLeave,
+    onPopperCreated
   })
 
   onMounted(() => {
     props.closeOnClickOutside && on(document, 'click', api.handleDocumentClick)
   })
   onBeforeUnmount(() => {
+    cancelHoverClose()
+    unbindPopperHover()
     props.closeOnClickOutside && off(document, 'click', api.handleDocumentClick)
   })
 

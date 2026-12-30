@@ -15,6 +15,7 @@
         :reference="reference"
         @show="handleEmit('show')"
         @hide="handleEmit('hide')"
+        @created="onPopperCreated"
       >
         <div class="tiny-popconfirm-popover__container">
           <div class="tiny-popconfirm-popover__header">
@@ -45,7 +46,12 @@
           </div>
         </div>
         <template #reference>
-          <div class="tiny-popconfirm__reference" @click="show('click')" @mouseenter="show('hover')">
+          <div
+            class="tiny-popconfirm__reference"
+            @click="show('click')"
+            @mouseenter="onReferenceEnter"
+            @mouseleave="onHoverLeave"
+          >
             <slot name="reference"></slot>
           </div>
         </template>
