@@ -14,4 +14,11 @@ describe('PC Mode', () => {
     await nextTick()
     expect(wrapper.find('.tiny-picker-panel').exists()).toBe(true)
   })
+
+  test('should keep the selected day when model value uses a custom date format', async () => {
+    const wrapper = mount(() => <DatePanel modelValue="2025/01/15" format="yyyy/MM/dd"></DatePanel>)
+
+    await nextTick()
+    expect(wrapper.find('.tiny-date-table td.current').text()).toBe('15')
+  })
 })

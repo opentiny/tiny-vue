@@ -4,8 +4,10 @@ test('[DatePanel] 测试格式化', async ({ page }) => {
   page.on('pageerror', (exception) => expect(exception).toBeNull())
   await page.goto('date-panel#format')
   // datePanel
-  await page.locator('#format').getByText('23', { exact: true }).first().click()
+  const datePanel = page.locator('#format .tiny-date-picker')
+  await datePanel.getByRole('cell', { name: '23', exact: true }).click()
   await expect(page.locator('.value')).toHaveText('2025/01/23')
+  await expect(datePanel.locator('.tiny-date-table td.current')).toHaveText('23')
 
   // dateRange
   await page.locator('#format').getByText('28').nth(1).click()
