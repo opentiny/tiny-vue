@@ -136,7 +136,7 @@ export default defineComponent({
     },
     showAlloption: {
       type: Boolean,
-      default: true
+      default: undefined
     },
     multiple: Boolean,
     clearable: Boolean,
