@@ -33,6 +33,7 @@ import type { ISharedRenderlessParamUtils } from './shared.type'
 export interface ITreeMenuState {
   data?: unknown[]
   filterText: string
+  isExpand: boolean
   isCollapsed: boolean
   clearable: ComputedRef<boolean>
 }

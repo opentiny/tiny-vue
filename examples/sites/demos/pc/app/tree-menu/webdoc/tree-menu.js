@@ -144,9 +144,9 @@ export default {
       },
       desc: {
         'zh-CN':
-          '<p>通过 <code>show-expand</code> 属性设置是否可以折叠。底部显示折叠按钮。注意：配合 <code>customIcon</code> 属性定义节点图标使用，纯文本菜单不支持此功能。</p>\n',
+          '<p>通过 <code>show-expand</code> 属性设置是否可以折叠。底部显示折叠按钮，菜单折叠状态变化时触发 <code>menu-collapse-change</code> 事件。注意：配合 <code>customIcon</code> 属性定义节点图标使用，纯文本菜单不支持此功能。</p>\n',
         'en-US':
-          '<p>Set whether folding is possible through the <code>show-expand</code> attribute. The folding button is displayed at the bottom. Note: When used in conjunction with <code>customIcon</code> attribute definition node icons, this function is not supported in plain text menus.</p>'
+          '<p>Set whether folding is possible through the <code>show-expand</code> attribute. The folding button is displayed at the bottom. The <code>menu-collapse-change</code> event is triggered when the menu collapse state changes. Note: When used in conjunction with <code>customIcon</code> attribute definition node icons, this function is not supported in plain text menus.</p>'
       },
       codeFiles: ['show-expand.vue']
     },
