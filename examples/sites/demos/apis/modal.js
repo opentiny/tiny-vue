@@ -10,16 +10,13 @@ export default {
           type: 'Function',
           defaultValue: '',
           desc: {
-            'zh-CN': '设置关闭前的回调函数（仅点击关闭按钮或遮罩区域时被调用），如果回调函数返回 false 则阻止窗口关闭',
+            'zh-CN': '设置关闭前的回调函数，如果回调函数返回 false 则阻止窗口关闭',
             'en-US':
-              'Set the callback function before closing (only called when clicking the close button or mask area). If the callback function returns false, the modal will not be closed'
+              'Set the callback function before closing . If the callback function returns false, the modal will not be closed'
           },
           mode: ['pc', 'mobile-first'],
           mfDemo: '',
-          pcDemo: 'before-close',
-          meta: {
-            stable: '3.31.0'
-          }
+          pcDemo: 'before-close'
         },
         {
           name: 'cancel-btn-props',
