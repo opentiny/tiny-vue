@@ -26,13 +26,13 @@ export default {
       if (this.value === 'alert') {
         /* alert 弹窗有这些关闭类型 close,confirm,esc,mask
            这里允许 confirm 关闭 */
-        return !~['close', 'esc', 'mask'].indexOf(type)
+        return ['close', 'esc', 'mask'].includes(type)
       }
 
       if (this.value === 'confirm') {
         /* confirm 弹窗有这些关闭类型 close,confirm,cancel,esc,mask
            这里允许 confirm 或 cancel 关闭 */
-        return !~['close', 'esc', 'mask'].indexOf(type)
+        return ['close', 'esc', 'mask'].includes(type)
       }
 
       if (this.value === 'message') {
@@ -40,6 +40,8 @@ export default {
            这里允许 show 关闭 */
         return type === 'show'
       }
+
+      return false
     },
     handleClick() {
       let method
@@ -53,6 +55,8 @@ export default {
           break
         case 'alert':
           method = TinyModal.alert
+          break
+        default:
           break
       }
 
