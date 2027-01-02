@@ -1267,6 +1267,35 @@ const Methods = {
     if (!this.isColumnWidthAssigned) {
       this.isColumnWidthAssigned = true
     }
+
+    this.updateHorizonScroll()
+  },
+  updateHorizonScroll(clientWidthOverride) {
+    const bodyEl = this.elemStore?.['main-body-wrapper']
+    if (!bodyEl || !this.horizonScroll) {
+      return
+    }
+    const columns = this.scrollXLoad ? this.visibleColumn : this.tableColumn
+    const computedScrollWidth = columns.reduce((total, col) => total + (col.renderWidth || 0), 0)
+    const scrollWidth = Math.max(bodyEl.scrollWidth || 0, computedScrollWidth)
+    const clientWidth = clientWidthOverride ?? (bodyEl.clientWidth || 0)
+    if (clientWidth <= 0) {
+      return
+    }
+    const scrollLeft = bodyEl.scrollLeft || 0
+    const threshold = this.horizonScroll.threshold
+    const max = scrollWidth > clientWidth ? scrollWidth - clientWidth : 0
+    const isLeft = scrollLeft < threshold
+    const isRight = scrollLeft > max - threshold
+    if (this.horizonScroll.max !== max) {
+      this.horizonScroll.max = max
+    }
+    if (this.horizonScroll.isLeft !== isLeft) {
+      this.horizonScroll.isLeft = isLeft
+    }
+    if (this.horizonScroll.isRight !== isRight) {
+      this.horizonScroll.isRight = isRight
+    }
   },
   resetResizable() {
     const toolbarVm = this.getVm('toolbar')
@@ -1954,7 +1983,10 @@ const Methods = {
 
       if (this.afterMounted) {
         fastdom.mutate(() => {
-          tableBodyElem && Object.assign(tableBodyElem, { scrollLeft: 0, scrollTop: 0 })
+          if (tableBodyElem) {
+            Object.assign(tableBodyElem, { scrollLeft: 0, scrollTop: 0 })
+            this.updateHorizonScroll()
+          }
         })
       }
     })

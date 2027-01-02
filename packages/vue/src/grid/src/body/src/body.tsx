@@ -820,11 +820,8 @@ export default defineComponent({
 
     hooks.watchEffect(() => {
       if ($table.isColumnWidthAssigned) {
-        const columns = $table.scrollXLoad ? $table.visibleColumn : $table.tableColumn
-        const scrollWidth = columns.reduce((total, col) => (total += col.renderWidth), 0)
         const clientWidth = bodyClientWidth.value
-
-        $table.horizonScroll.max = scrollWidth > clientWidth ? scrollWidth - clientWidth : 0
+        $table.updateHorizonScroll?.(clientWidth > 0 ? clientWidth : undefined)
       }
     })
 
@@ -1047,10 +1044,7 @@ export default defineComponent({
         // 拖拽列宽后更新水平滚动最大位置
         if ($table.horizonScroll.fixed) {
           setTimeout(() => {
-            let { scrollWidth, clientWidth, scrollLeft } = $table.$refs.tableBody.$el
-
-            $table.horizonScroll.max = scrollWidth > clientWidth ? scrollWidth - clientWidth : 0
-            $table.horizonScroll.isRight = scrollLeft > $table.horizonScroll.max - $table.horizonScroll.threshold
+            $table.updateHorizonScroll?.()
           }, 50)
         }
       }
