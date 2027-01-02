@@ -698,7 +698,7 @@ export default defineComponent({
       scaleMinList: []
     })
 
-    const horizonScroll = hooks.ref({ fixed: false, threshold: 2, max: 0, isLeft: true, isRight: false })
+    const horizonScroll = hooks.ref({ fixed: false, threshold: 2, max: 0, isLeft: true, isRight: true })
 
     // body组件参数
     const bodyProps = hooks.computed(() => ({
@@ -758,32 +758,25 @@ export default defineComponent({
 
     const { tiledLength } = useData(props)
 
-    // 监听 horizonScroll.isLeft 的变化，直接操作 DOM 更新 class，避免触发重渲染
-    // 注意：tiny-grid-fixed__left 通过 watch 直接操作 DOM 更新，避免触发重渲染
-    // tiny-grid-fixed__right 表示存在右侧冻结列，由 render 固定输出，不随滚动动态切换
-    const updateFixedClasses = (isLeft) => {
-      if (!$table.$el) return
+    // 监听 horizonScroll 状态变化，直接操作 DOM 更新左右阴影 class，避免触发整表重渲染
+    const updateFixedClasses = (horizonScrollState) => {
+      if (!$table.$el || !horizonScrollState) return
 
       const el = $table.$el as HTMLElement
-      const hasLeftClass = el.classList.contains('tiny-grid-fixed__left')
-      const shouldHaveLeft = !isLeft
+      const hasOverflow = horizonScrollState.max > horizonScrollState.threshold
+      const shouldHaveLeft = hasOverflow && !horizonScrollState.isLeft
+      const shouldHaveRight = hasOverflow && !horizonScrollState.isRight
 
-      // 只在状态真正变化时更新 DOM
-      if (hasLeftClass !== shouldHaveLeft) {
-        if (shouldHaveLeft) {
-          el.classList.add('tiny-grid-fixed__left')
-        } else {
-          el.classList.remove('tiny-grid-fixed__left')
-        }
-      }
+      el.classList.toggle('tiny-grid-fixed__left', shouldHaveLeft)
+      el.classList.toggle('tiny-grid-fixed__right', shouldHaveRight)
     }
 
     const resolveMap = {}
 
     hooks.watch(
-      () => horizonScroll.value?.isLeft,
-      (newIsLeft) => {
-        hooks.nextTick(() => updateFixedClasses(newIsLeft))
+      () => [horizonScroll.value?.max, horizonScroll.value?.isLeft, horizonScroll.value?.isRight],
+      () => {
+        hooks.nextTick(() => updateFixedClasses(horizonScroll.value))
       }
     )
 
@@ -797,15 +790,8 @@ export default defineComponent({
 
       hooks.nextTick(() => {
         $table.afterMounted = true
-        // 初始化时设置一次 class
-        setTimeout(() => {
-          if ($table.$el && $table.horizonScroll) {
-            const el = $table.$el as HTMLElement
-            if (!horizonScroll.value?.isLeft) {
-              el.classList.add('tiny-grid-fixed__left')
-            }
-          }
-        })
+        // 初始化时同步一次固定列阴影 class
+        updateFixedClasses(horizonScroll.value)
         if (props.autoResize && TINYGrid._resize) {
           $table.bindResize()
         }
@@ -951,8 +937,7 @@ export default defineComponent({
           'column__highlight': highlightHoverColumn,
           'is__row-span': (rowSpan && rowSpan.length > 0) || typeof spanMethod === 'function',
           'row__drop-handle--index': dropConfig.rowHandle === 'index',
-          'fixed__sticky': horizonScroll.fixed,
-          'tiny-grid-fixed__right': true
+          'fixed__sticky': horizonScroll.fixed
         }
       },
       [
